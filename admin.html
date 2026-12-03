@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>집찾사 관리자센터</title>
+<title>집찾사 관리자센터 V2</title>
 
 <style>
 * {
@@ -15,7 +16,7 @@ body {
   background: #f7f6fa;
   color: #201d2b;
   font-family: -apple-system, BlinkMacSystemFont,
-  "Malgun Gothic", sans-serif;
+    "Malgun Gothic", sans-serif;
 }
 
 header {
@@ -43,7 +44,7 @@ header {
 }
 
 main {
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 25px auto;
   padding: 0 16px;
 }
@@ -112,20 +113,32 @@ button:disabled {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
 }
 
 .stat-label {
-  font-size: 14px;
+  font-size: 13px;
   color: #777383;
 }
 
 .stat-number {
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 900;
   color: #7438df;
   margin-top: 10px;
+}
+
+.green {
+  color: #16864b;
+}
+
+.orange {
+  color: #e58a00;
+}
+
+.red {
+  color: #dc3030;
 }
 
 .toolbar {
@@ -135,17 +148,21 @@ button:disabled {
   margin-bottom: 20px;
 }
 
-input {
-  flex: 1;
-  min-width: 180px;
+input, select {
   padding: 14px;
-  font-size: 15px;
+  font-size: 14px;
   border: 1px solid #ddd8e8;
   border-radius: 10px;
   outline: none;
+  background: white;
 }
 
-input:focus {
+input {
+  flex: 1;
+  min-width: 180px;
+}
+
+input:focus, select:focus {
   border-color: #7438df;
 }
 
@@ -157,23 +174,19 @@ table {
   width: 100%;
   border-collapse: collapse;
   white-space: nowrap;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 th {
   background: #f5f2fa;
   color: #777383;
   text-align: left;
-  padding: 15px;
+  padding: 14px;
 }
 
 td {
-  padding: 15px;
+  padding: 14px;
   border-bottom: 1px solid #eeeaf3;
-}
-
-td button {
-  margin: 2px;
 }
 
 tr:hover td {
@@ -185,6 +198,45 @@ tr:hover td {
   color: #7438df;
 }
 
+.status-badge {
+  display: inline-block;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.status-good {
+  background: #e7f8ed;
+  color: #16864b;
+}
+
+.status-warning {
+  background: #fff2d9;
+  color: #c47a00;
+}
+
+.status-expired {
+  background: #ffe5e5;
+  color: #d63031;
+}
+
+.status-missing {
+  background: #eeeaf3;
+  color: #71697d;
+}
+
+.notice {
+  background: #f5f0ff;
+  border-left: 4px solid #7438df;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #625479;
+}
+
 #message {
   text-align: center;
   white-space: pre-wrap;
@@ -193,7 +245,9 @@ tr:hover td {
 }
 
 dialog {
-  width: min(92%, 520px);
+  width: min(92%, 550px);
+  max-height: 90vh;
+  overflow-y: auto;
   border: none;
   border-radius: 20px;
   padding: 25px;
@@ -233,37 +287,54 @@ footer {
   color: #999;
   padding: 25px;
   font-size: 12px;
+  line-height: 1.8;
 }
 
 [hidden] {
   display: none !important;
 }
 
+@media(max-width: 1000px) {
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media(max-width: 600px) {
+
   .logo {
     font-size: 18px;
   }
 
   .stats {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
 
   .stats .card {
-    padding: 12px;
+    padding: 15px;
+    margin-bottom: 5px;
   }
 
   .stat-number {
-    font-size: 26px;
+    font-size: 28px;
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .toolbar input {
     width: 100%;
     flex-basis: 100%;
+  }
+
+  .toolbar select {
+    width: 100%;
+  }
+
+  .card {
+    padding: 16px;
   }
 }
 </style>
@@ -272,14 +343,16 @@ footer {
 <body>
 
 <header>
+
   <div class="logo">
     집찾사 관리자센터
-    <small>JIPCHAT ADMIN</small>
+    <small>JIPCHAT ADMIN V2</small>
   </div>
 
   <button id="logout" class="dark" hidden>
     로그아웃
   </button>
+
 </header>
 
 <main>
@@ -318,16 +391,51 @@ footer {
         <div class="stat-number" id="delivery">0</div>
       </div>
 
+      <div class="card">
+        <div class="stat-label">갱신 기간 정상</div>
+        <div class="stat-number green" id="normal">0</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">갱신 임박</div>
+        <div class="stat-number orange" id="warning">0</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">만료·조회 기록 없음</div>
+        <div class="stat-number red" id="expired">0</div>
+      </div>
+
     </div>
 
     <section class="card">
 
       <h1>회원 관리</h1>
 
+      <div class="notice">
+        YouTube 데이터 갱신 관리<br>
+        마지막 조회일을 기준으로 30일 갱신 기한을 표시합니다.
+        7일 이하인 회원은 갱신 임박으로 표시됩니다.<br>
+        조회 기록이 없거나 기한이 경과한 회원은
+        재연결 또는 데이터 삭제 검토가 필요합니다.<br>
+        이 화면은 수동 관리용이며 자동 갱신,
+        자동 삭제 또는 권한 철회 감지 기능은 아닙니다.
+      </div>
+
       <div class="toolbar">
 
         <input id="search"
           placeholder="닉네임, 이름, 전화번호 검색">
+
+        <select id="statusFilter">
+          <option value="all">전체 회원</option>
+          <option value="good">갱신 기간 정상</option>
+          <option value="warning">갱신 임박</option>
+          <option value="expired">갱신 기한 경과</option>
+          <option value="missing">조회 기록 없음</option>
+          <option value="needs">갱신 필요 전체</option>
+          <option value="consent">동의 확인 필요</option>
+        </select>
 
         <button id="refresh" class="secondary">
           새로고침
@@ -346,6 +454,7 @@ footer {
         <table>
 
           <thead>
+
             <tr>
               <th>번호</th>
               <th>유튜브 닉네임</th>
@@ -353,8 +462,14 @@ footer {
               <th>전화번호</th>
               <th>배송지</th>
               <th>최근 수정일</th>
+              <th>유튜브 조회일</th>
+              <th>갱신 상태</th>
+              <th>남은 기간</th>
+              <th>개인정보 동의</th>
+              <th>이용약관 동의</th>
               <th>관리</th>
             </tr>
+
           </thead>
 
           <tbody id="memberList"></tbody>
@@ -384,7 +499,7 @@ footer {
     </button>
 
     <button id="deleteMember" class="danger">
-      회원 삭제
+      회원정보 삭제
     </button>
 
     <button id="closeDialog" class="secondary">
@@ -397,7 +512,8 @@ footer {
 
 <footer>
   집게를 찾는 사람들 관리자센터<br>
-  관리자 외 접근 금지 · 테스트 버전
+  관리자 외 접근 금지<br>
+  V2 · YouTube 데이터 갱신 관리
 </footer>
 
 <script type="module">
@@ -445,6 +561,10 @@ provider.setCustomParameters({
 
 const $ = id => document.getElementById(id);
 
+const ADMIN_UID = "OlI7ipJNG6aVwTiwvf86blITVDy1";
+
+const DAY = 24 * 60 * 60 * 1000;
+
 let members = [];
 let filtered = [];
 let selected = null;
@@ -455,27 +575,75 @@ function message(text) {
   $("message").textContent = text;
 }
 
+function activeAdmin() {
+
+  return isAdmin &&
+    auth.currentUser?.uid === ADMIN_UID;
+
+}
+
 function resetAdmin() {
+
   isAdmin = false;
+
   members = [];
   filtered = [];
   selected = null;
+
   $("memberList").replaceChildren();
   $("detailContent").replaceChildren();
+
   $("search").value = "";
+  $("statusFilter").value = "all";
+  $("count").textContent = "";
+
+  for (const id of [
+    "total",
+    "today",
+    "delivery",
+    "normal",
+    "warning",
+    "expired"
+  ]) {
+    $(id).textContent = "0";
+  }
+
   $("dashboard").hidden = true;
   $("loginPage").hidden = false;
 
   if ($("detailDialog").open) {
     $("detailDialog").close();
   }
+
+}
+
+function getDate(value) {
+
+  if (!value?.toDate) return null;
+
+  try {
+
+    const date = value.toDate();
+
+    return Number.isFinite(date.getTime())
+      ? date
+      : null;
+
+  } catch {
+
+    return null;
+
+  }
+
 }
 
 function dateText(value) {
 
-  if (!value?.toDate) return "-";
+  const date = getDate(value);
 
-  return value.toDate().toLocaleString("ko-KR", {
+  if (!date) return "-";
+
+  return date.toLocaleString("ko-KR", {
     timeZone: "Asia/Seoul"
   });
 
@@ -492,9 +660,77 @@ function dateKey(date) {
 
 }
 
+function youtubeStatus(member) {
+
+  const date = getDate(member.youtubeFetchedAt);
+
+  if (!date || date.getTime() > Date.now()) {
+
+    return {
+      type: "missing",
+      label: "조회 기록 확인 필요",
+      remaining: "-",
+      deadline: "-"
+    };
+
+  }
+
+  const deadline = date.getTime() + 30 * DAY;
+
+  const difference = deadline - Date.now();
+
+  const remaining = Math.ceil(difference / DAY);
+
+  const deadlineText =
+    new Date(deadline).toLocaleString("ko-KR", {
+      timeZone: "Asia/Seoul"
+    });
+
+  if (difference <= 0) {
+
+    return {
+      type: "expired",
+      label: "갱신 기한 경과",
+      remaining: Math.floor(
+        Math.abs(difference) / DAY
+      ) + "일 경과",
+      deadline: deadlineText
+    };
+
+  }
+
+  if (remaining <= 7) {
+
+    return {
+      type: "warning",
+      label: "갱신 임박",
+      remaining: remaining + "일",
+      deadline: deadlineText
+    };
+
+  }
+
+  return {
+    type: "good",
+    label: "갱신 기간 정상",
+    remaining: remaining + "일",
+    deadline: deadlineText
+  };
+
+}
+
+function consentText(value) {
+
+  return value === true
+    ? "동의 완료"
+    : "확인 필요";
+
+}
+
 $("login").onclick = async () => {
 
   $("login").disabled = true;
+
   message("");
 
   try {
@@ -516,13 +752,19 @@ $("login").onclick = async () => {
 $("logout").onclick = async () => {
 
   sessionVersion++;
+
   resetAdmin();
 
   try {
+
     await signOut(auth);
+
     message("로그아웃되었습니다.");
+
   } catch (error) {
+
     message(error.message);
+
   }
 
 };
@@ -539,17 +781,32 @@ onAuthStateChanged(auth, async user => {
 
   try {
 
+    if (user.uid !== ADMIN_UID) {
+
+      message("관리자 권한이 없는 계정입니다.");
+
+      await signOut(auth);
+
+      return;
+
+    }
+
     const admin = await getDoc(
       doc(db, "admins", user.uid)
     );
 
     if (version !== sessionVersion) return;
 
-    if (!admin.exists() ||
-        admin.data().enabled !== true) {
+    if (
+      auth.currentUser?.uid !== user.uid ||
+      !admin.exists() ||
+      admin.data().enabled !== true
+    ) {
 
       message("관리자 권한이 없는 계정입니다.");
+
       await signOut(auth);
+
       return;
 
     }
@@ -579,7 +836,7 @@ onAuthStateChanged(auth, async user => {
 
 async function loadMembers() {
 
-  if (!isAdmin || !auth.currentUser) return;
+  if (!activeAdmin()) return;
 
   const version = sessionVersion;
 
@@ -591,7 +848,10 @@ async function loadMembers() {
       collection(db, "members")
     );
 
-    if (version !== sessionVersion || !isAdmin) return;
+    if (
+      version !== sessionVersion ||
+      !activeAdmin()
+    ) return;
 
     members = snapshot.docs.map(item => ({
       ...item.data(),
@@ -604,6 +864,7 @@ async function loadMembers() {
     );
 
     updateStats();
+
     renderMembers();
 
     message("");
@@ -614,6 +875,13 @@ async function loadMembers() {
 
     members = [];
     filtered = [];
+
+    selected = null;
+
+    if ($("detailDialog").open) {
+      $("detailDialog").close();
+    }
+
     updateStats();
     renderMembers();
 
@@ -633,13 +901,36 @@ function updateStats() {
 
   $("total").textContent = members.length;
 
-  $("today").textContent = members.filter(m =>
-    m.updatedAt?.toDate &&
-    dateKey(m.updatedAt.toDate()) === today
-  ).length;
+  $("today").textContent = members.filter(m => {
+
+    const date = getDate(m.updatedAt);
+
+    return date && dateKey(date) === today;
+
+  }).length;
 
   $("delivery").textContent =
     members.filter(m => m.address).length;
+
+  $("normal").textContent =
+    members.filter(m =>
+      youtubeStatus(m).type === "good"
+    ).length;
+
+  $("warning").textContent =
+    members.filter(m =>
+      youtubeStatus(m).type === "warning"
+    ).length;
+
+  $("expired").textContent =
+    members.filter(m => {
+
+      const type = youtubeStatus(m).type;
+
+      return type === "expired" ||
+             type === "missing";
+
+    }).length;
 
 }
 
@@ -647,9 +938,15 @@ function addCell(row, value, className = "") {
 
   const cell = document.createElement("td");
 
-  cell.textContent = value || "-";
+  cell.textContent = value ?? "-";
 
-  if (className) cell.className = className;
+  if (cell.textContent === "") {
+    cell.textContent = "-";
+  }
+
+  if (className) {
+    cell.className = className;
+  }
 
   row.appendChild(cell);
 
@@ -657,38 +954,108 @@ function addCell(row, value, className = "") {
 
 }
 
+function addBadge(row, text, type) {
+
+  const cell = document.createElement("td");
+
+  const badge = document.createElement("span");
+
+  badge.className =
+    "status-badge status-" + type;
+
+  badge.textContent = text;
+
+  cell.appendChild(badge);
+
+  row.appendChild(cell);
+
+}
+
 function renderMembers() {
+
+  if (!activeAdmin()) return;
 
   const keyword =
     $("search").value.trim().toLowerCase();
 
-  filtered = members.filter(m =>
+  const filter = $("statusFilter").value;
 
-    [
+  filtered = members.filter(m => {
+
+    const matched = [
+
       m.handle,
       m.channelName,
       m.receiver,
       m.phone,
       m.address,
       m.channelId
+
     ].some(value =>
+
       String(value || "")
         .toLowerCase()
         .includes(keyword)
-    )
 
-  );
+    );
+
+    if (!matched) return false;
+
+    const status = youtubeStatus(m).type;
+
+    if (filter === "all") return true;
+
+    if (filter === "needs") {
+
+      return status !== "good";
+
+    }
+
+    if (filter === "consent") {
+
+      return m.consent !== true ||
+             m.termsConsent !== true ||
+             m.consentVersion !== "2.0";
+
+    }
+
+    return status === filter;
+
+  });
 
   $("count").textContent =
-    "검색 결과 " + filtered.length + "명";
+    "전체 " + members.length +
+    "명 / 검색 결과 " + filtered.length + "명";
 
   const tbody = $("memberList");
 
   tbody.replaceChildren();
 
+  if (!filtered.length) {
+
+    const row = document.createElement("tr");
+
+    const cell = document.createElement("td");
+
+    cell.colSpan = 12;
+
+    cell.textContent = "해당 회원이 없습니다.";
+
+    cell.style.textAlign = "center";
+
+    row.appendChild(cell);
+
+    tbody.appendChild(row);
+
+    return;
+
+  }
+
   filtered.forEach((member, index) => {
 
     const row = document.createElement("tr");
+
+    const status = youtubeStatus(member);
 
     addCell(row, String(index + 1));
 
@@ -699,21 +1066,61 @@ function renderMembers() {
     );
 
     addCell(row, member.receiver);
+
     addCell(row, member.phone);
+
     addCell(row, member.address);
+
     addCell(row, dateText(member.updatedAt));
+
+    addCell(row, dateText(member.youtubeFetchedAt));
+
+    addBadge(
+      row,
+      status.label,
+      status.type
+    );
+
+    addCell(
+      row,
+      status.remaining,
+      status.type === "expired"
+        ? "red"
+        : status.type === "warning"
+        ? "orange"
+        : ""
+    );
+
+    addBadge(
+      row,
+      consentText(member.consent),
+      member.consent === true
+        ? "good"
+        : "warning"
+    );
+
+    addBadge(
+      row,
+      consentText(member.termsConsent),
+      member.termsConsent === true
+        ? "good"
+        : "warning"
+    );
 
     const cell = document.createElement("td");
 
     const button = document.createElement("button");
 
     button.textContent = "상세보기";
+
     button.className = "secondary";
 
     button.onclick = () => showDetail(member);
 
     cell.appendChild(button);
+
     row.appendChild(cell);
+
     tbody.appendChild(row);
 
   });
@@ -722,42 +1129,81 @@ function renderMembers() {
 
 $("search").oninput = renderMembers;
 
+$("statusFilter").onchange = renderMembers;
+
 $("refresh").onclick = loadMembers;
 
 function showDetail(member) {
 
-  if (!isAdmin) return;
+  if (!activeAdmin()) return;
 
   selected = member;
+
+  const status = youtubeStatus(member);
 
   const content = $("detailContent");
 
   content.replaceChildren();
 
   const fields = [
+
+    ["회원 UID", member.id],
+
     ["유튜브 닉네임", member.handle],
+
     ["유튜브 채널명", member.channelName],
+
     ["유튜브 채널 ID", member.channelId],
+
     ["받는 분", member.receiver],
+
     ["전화번호", member.phone],
+
     ["우편번호", member.postcode],
+
     ["배송지", member.address],
+
     ["상세 주소", member.detail],
-    ["최근 수정일", dateText(member.updatedAt)]
+
+    ["개인정보 수집 동의",
+      consentText(member.consent)],
+
+    ["서비스 이용약관 동의",
+      consentText(member.termsConsent)],
+
+    ["동의서 버전",
+      member.consentVersion || "기록 없음"],
+
+    ["최근 수정일",
+      dateText(member.updatedAt)],
+
+    ["유튜브 마지막 조회일",
+      dateText(member.youtubeFetchedAt)],
+
+    ["갱신 기준일", status.deadline],
+
+    ["갱신 상태", status.label],
+
+    ["남은 기간", status.remaining]
+
   ];
 
   fields.forEach(([name, value]) => {
 
     const field = document.createElement("div");
+
     field.className = "field";
 
     const label = document.createElement("label");
+
     label.textContent = name;
 
     const data = document.createElement("div");
+
     data.textContent = value || "-";
 
     field.append(label, data);
+
     content.appendChild(field);
 
   });
@@ -769,24 +1215,35 @@ function showDetail(member) {
 $("closeDialog").onclick = () => {
 
   $("detailDialog").close();
-  selected = null;
-  $("detailContent").replaceChildren();
 
 };
 
+$("detailDialog").addEventListener("close", () => {
+
+  selected = null;
+
+  $("detailContent").replaceChildren();
+
+});
+
 $("copyAddress").onclick = async () => {
 
-  if (!selected || !isAdmin) return;
+  if (!selected || !activeAdmin()) return;
 
   const m = selected;
 
   const text = [
-    "닉네임: " + (m.handle || m.channelName || ""),
+
     "받는 분: " + (m.receiver || ""),
+
     "전화번호: " + (m.phone || ""),
+
     "우편번호: " + (m.postcode || ""),
+
     "주소: " + (m.address || ""),
+
     "상세주소: " + (m.detail || "")
+
   ].join("\n");
 
   try {
@@ -805,18 +1262,31 @@ $("copyAddress").onclick = async () => {
 
 $("deleteMember").onclick = async () => {
 
-  if (!selected || !isAdmin) return;
+  if (!selected || !activeAdmin()) return;
 
   const member = selected;
 
+  const version = sessionVersion;
+
   const ok = confirm(
-    (member.handle || member.channelName || "회원") +
-    "님의 배송 및 회원정보를 삭제할까요?\n" +
-    "삭제된 정보는 복구할 수 없습니다.\n" +
-    "Google 로그인 계정 자체는 삭제되지 않습니다."
+
+    (member.handle ||
+     member.channelName ||
+     "회원") +
+
+    "님의 회원정보를 삭제할까요?\n\n" +
+
+    "이름, 연락처, 배송지 및 유튜브 정보가 삭제됩니다.\n" +
+
+    "삭제된 회원 문서는 복구할 수 없습니다.\n\n" +
+
+    "Firebase 로그인 계정, Google 연결 권한 및 " +
+
+    "기존 다운로드 파일은 별도로 처리해야 합니다."
+
   );
 
-  if (!ok) return;
+  if (!ok || !activeAdmin()) return;
 
   $("deleteMember").disabled = true;
 
@@ -826,6 +1296,11 @@ $("deleteMember").onclick = async () => {
       doc(db, "members", member.id)
     );
 
+    if (
+      version !== sessionVersion ||
+      !activeAdmin()
+    ) return;
+
     $("detailDialog").close();
 
     selected = null;
@@ -834,7 +1309,12 @@ $("deleteMember").onclick = async () => {
 
     await loadMembers();
 
-    message("회원정보가 삭제되었습니다.");
+    if (
+      version !== sessionVersion ||
+      !activeAdmin()
+    ) return;
+
+    message("Firestore 회원정보가 삭제되었습니다.");
 
   } catch (error) {
 
@@ -853,9 +1333,14 @@ function csvValue(value) {
   let text = String(value ?? "");
 
   // 엑셀 수식 실행 방지
-  if (/^[\s]*[=+\-@]/.test(text) ||
-      /^[\t\r\n]/.test(text)) {
+
+  if (
+    /^[\s]*[=+\-@]/.test(text) ||
+    /^[\t\r\n]/.test(text)
+  ) {
+
     text = "'" + text;
+
   }
 
   return '"' + text.replace(/"/g, '""') + '"';
@@ -864,52 +1349,70 @@ function csvValue(value) {
 
 $("export").onclick = () => {
 
-  if (!isAdmin) return;
+  if (!activeAdmin()) return;
 
   if (!filtered.length) {
 
     alert("다운로드할 회원정보가 없습니다.");
+
     return;
 
   }
 
   const ok = confirm(
+
     "현재 검색 결과 " + filtered.length +
-    "명의 개인정보를 다운로드할까요?"
+
+    "명의 배송정보를 다운로드할까요?\n\n" +
+
+    "배송 목적에 필요한 경우에만 저장하고, " +
+
+    "사용 후 안전하게 삭제해 주세요."
+
   );
 
-  if (!ok) return;
+  if (!ok || !activeAdmin()) return;
 
   const rows = [[
-    "유튜브 닉네임",
-    "채널명",
-    "채널 ID",
+
     "받는 분",
+
     "전화번호",
+
     "우편번호",
+
     "기본주소",
+
     "상세주소",
+
     "최근 수정일"
+
   ]];
 
   filtered.forEach(m => {
 
     rows.push([
-      m.handle,
-      m.channelName,
-      m.channelId,
+
       m.receiver,
+
       m.phone ? "'" + m.phone : "",
+
       m.postcode ? "'" + m.postcode : "",
+
       m.address,
+
       m.detail,
+
       dateText(m.updatedAt)
+
     ]);
 
   });
 
   const csv = "\uFEFF" + rows.map(row =>
+
     row.map(csvValue).join(",")
+
   ).join("\r\n");
 
   const blob = new Blob([csv], {
@@ -921,17 +1424,34 @@ $("export").onclick = () => {
   const link = document.createElement("a");
 
   link.href = url;
+
   link.download =
-    "집찾사_회원명단_" +
+    "집찾사_배송명단_" +
     dateKey(new Date()) + ".csv";
 
   document.body.appendChild(link);
+
   link.click();
+
   link.remove();
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
 };
+
+// 관리자 화면이 열려 있는 동안
+// 갱신 상태 표시를 1분마다 다시 계산합니다.
+// 실제 YouTube API 조회나 데이터 갱신은 하지 않습니다.
+
+setInterval(() => {
+
+  if (!activeAdmin()) return;
+
+  updateStats();
+
+  renderMembers();
+
+}, 60000);
 
 </script>
 
