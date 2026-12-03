@@ -4,9 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>집찾사 서버 인증 테스트</title>
+
+<title>집찾사 유튜브 인증 테스트 V2</title>
 
 <style>
+
 * {
   box-sizing: border-box;
 }
@@ -20,16 +22,18 @@ body {
   background: #100b20;
   color: white;
   font-family: Arial, sans-serif;
+  padding: 20px;
 }
 
 .container {
-  width: 92%;
-  max-width: 460px;
-  padding: 30px;
+  width: 100%;
+  max-width: 500px;
+  padding: 28px;
   background: #211735;
   border: 1px solid #7650bb;
   border-radius: 24px;
   text-align: center;
+  box-shadow: 0 0 35px #9333ea30;
 }
 
 h1 {
@@ -37,9 +41,9 @@ h1 {
   font-size: 25px;
 }
 
-p {
-  color: #ccc;
-  line-height: 1.6;
+.subtitle {
+  color: #b9a7d5;
+  line-height: 1.7;
 }
 
 button {
@@ -54,7 +58,7 @@ button {
 }
 
 button:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -68,6 +72,11 @@ button:disabled {
   color: white;
 }
 
+#youtube {
+  background: #e60023;
+  color: white;
+}
+
 #logout {
   background: #453653;
   color: white;
@@ -75,12 +84,14 @@ button:disabled {
 
 #result {
   margin-top: 20px;
-  padding: 18px;
+  padding: 20px;
   border-radius: 12px;
   background: #100b20;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  line-height: 1.7;
+  line-height: 1.8;
+  text-align: left;
+  font-size: 14px;
 }
 
 .success {
@@ -90,6 +101,20 @@ button:disabled {
 .error {
   color: #ff7777;
 }
+
+#account {
+  color: #d8b4fe;
+  font-size: 14px;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+
+.version {
+  color: #a78bfa;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
 </style>
 </head>
 
@@ -99,14 +124,25 @@ button:disabled {
 
   <h1>집찾사 공식 회원센터</h1>
 
-  <p>Firebase + Cloudflare<br>서버 인증 테스트 V1</p>
+  <p class="subtitle">
+    Firebase + Cloudflare + YouTube<br>
+    유튜브 채널 인증 테스트 V2
+  </p>
 
-  <button id="login">
-    Google 계정 로그인
+  <div id="account">
+    로그인 상태 확인 중...
+  </div>
+
+  <button id="login" disabled>
+    Google + YouTube 계정 연결
   </button>
 
   <button id="verify" disabled>
-    서버 인증 테스트
+    Firebase 서버 인증 테스트
+  </button>
+
+  <button id="youtube" disabled>
+    유튜브 채널 소유권 인증
   </button>
 
   <button id="logout" disabled>
@@ -114,7 +150,11 @@ button:disabled {
   </button>
 
   <div id="result">
-    로그인 대기 중
+    인증 대기 중
+  </div>
+
+  <div class="version">
+    JIPCHAT SECURITY TEST V2.0
   </div>
 
 </div>
@@ -154,63 +194,177 @@ const loginButton =
 const verifyButton =
   document.getElementById("verify");
 
+const youtubeButton =
+  document.getElementById("youtube");
+
 const logoutButton =
   document.getElementById("logout");
 
 const result =
   document.getElementById("result");
 
+const account =
+  document.getElementById("account");
+
+let googleAccessToken = null;
+let connectedUid = null;
+let busy = false;
+
 function show(message, type = "") {
   result.textContent = message;
   result.className = type;
 }
 
+function updateButtons() {
+
+  const user = auth.currentUser;
+
+  loginButton.disabled = busy;
+
+  verifyButton.disabled =
+    busy || !user;
+
+  youtubeButton.disabled =
+    busy ||
+    !user ||
+    !googleAccessToken ||
+    connectedUid !== user.uid;
+
+  logoutButton.disabled =
+    busy || !user;
+
+}
+
+function clearGoogleToken() {
+  googleAccessToken = null;
+  connectedUid = null;
+}
+
 onAuthStateChanged(auth, user => {
 
-  loginButton.disabled = !!user;
-  verifyButton.disabled = !user;
-  logoutButton.disabled = !user;
+  if (
+    !user ||
+    (connectedUid && connectedUid !== user.uid)
+  ) {
+    clearGoogleToken();
+  }
 
   if (user) {
 
-    show(
-      "Google 로그인 성공\n\n" +
-      "서버 인증 테스트 버튼을 눌러주세요.",
-      "success"
-    );
+    account.textContent =
+      "로그인 계정: " +
+      (user.email || user.displayName || "Google 회원");
+
+    if (!busy) {
+
+      if (googleAccessToken) {
+
+        show(
+          "Google + YouTube 연결 성공\n" +
+          "유튜브 채널 인증 버튼을 눌러주세요.",
+          "success"
+        );
+
+      } else {
+
+        show(
+          "기존 Firebase 로그인 확인\n\n" +
+          "유튜브 인증을 위해 위의\n" +
+          "Google + YouTube 계정 연결 버튼을\n" +
+          "다시 눌러주세요."
+        );
+
+      }
+
+    }
 
   } else {
 
-    show("로그인 대기 중");
+    account.textContent = "로그인되지 않음";
+
+    if (!busy) {
+      show("Google 계정을 연결해주세요.");
+    }
 
   }
+
+  updateButtons();
 
 });
 
 loginButton.onclick = async () => {
 
-  loginButton.disabled = true;
+  busy = true;
+  clearGoogleToken();
+  updateButtons();
+
+  show("Google 및 YouTube 연결 중...");
 
   try {
 
     const provider = new GoogleAuthProvider();
 
+    provider.addScope("openid");
+    provider.addScope("email");
+    provider.addScope("profile");
+
+    provider.addScope(
+      "https://www.googleapis.com/auth/youtube.readonly"
+    );
+
     provider.setCustomParameters({
       prompt: "select_account"
     });
 
-    await signInWithPopup(auth, provider);
+    const loginResult =
+      await signInWithPopup(auth, provider);
+
+    const credential =
+      GoogleAuthProvider.credentialFromResult(
+        loginResult
+      );
+
+    if (!credential?.accessToken) {
+      throw new Error(
+        "Google 인증 토큰을 가져오지 못했습니다."
+      );
+    }
+
+    if (
+      auth.currentUser?.uid !==
+      loginResult.user.uid
+    ) {
+      throw new Error("로그인 계정 불일치");
+    }
+
+    googleAccessToken =
+      credential.accessToken;
+
+    connectedUid =
+      loginResult.user.uid;
+
+    show(
+      "Google 로그인 성공!\n" +
+      "YouTube 인증정보 연결 성공!\n\n" +
+      "유튜브 채널 소유권 인증 버튼을\n" +
+      "눌러주세요.",
+      "success"
+    );
 
   } catch (error) {
 
+    clearGoogleToken();
+
     show(
-      "로그인 실패\n" + error.code,
+      "계정 연결 실패\n\n" +
+      (error.code || error.message),
       "error"
     );
 
   } finally {
 
-    loginButton.disabled = !!auth.currentUser;
+    busy = false;
+    updateButtons();
 
   }
 
@@ -225,14 +379,15 @@ verifyButton.onclick = async () => {
     return;
   }
 
-  verifyButton.disabled = true;
-  logoutButton.disabled = true;
+  busy = true;
+  updateButtons();
 
-  show("서버 인증 확인 중...");
+  show("Firebase 서버 인증 확인 중...");
 
   try {
 
-    const token = await user.getIdToken(true);
+    const token =
+      await user.getIdToken(true);
 
     const response = await fetch(
       API + "/verify",
@@ -250,11 +405,12 @@ verifyButton.onclick = async () => {
     if (
       response.ok &&
       data.success === true &&
-      data.uid === user.uid
+      data.uid === user.uid &&
+      auth.currentUser?.uid === user.uid
     ) {
 
       show(
-        "서버 인증 성공!\n\n" +
+        "Firebase 서버 인증 성공!\n\n" +
         "HTTP 상태: " + response.status + "\n" +
         "Firebase 인증: 성공\n" +
         "Cloudflare 인증: 성공\n" +
@@ -265,9 +421,9 @@ verifyButton.onclick = async () => {
     } else {
 
       show(
-        "서버 인증 실패\n\n" +
+        "Firebase 인증 실패\n\n" +
         "HTTP 상태: " + response.status + "\n" +
-        (data.message || "UID 불일치 또는 인증 오류"),
+        (data.message || "인증 오류"),
         "error"
       );
 
@@ -282,8 +438,148 @@ verifyButton.onclick = async () => {
 
   } finally {
 
-    verifyButton.disabled = !auth.currentUser;
-    logoutButton.disabled = !auth.currentUser;
+    busy = false;
+    updateButtons();
+
+  }
+
+};
+
+youtubeButton.onclick = async () => {
+
+  const user = auth.currentUser;
+
+  if (
+    !user ||
+    !googleAccessToken ||
+    connectedUid !== user.uid
+  ) {
+
+    show(
+      "Google + YouTube 계정을 다시 연결해주세요.",
+      "error"
+    );
+
+    return;
+
+  }
+
+  busy = true;
+  updateButtons();
+
+  show(
+    "유튜브 채널 서버 인증 중...\n\n" +
+    "Google 계정 확인\n" +
+    "OAuth 인증 확인\n" +
+    "실제 유튜브 채널 조회"
+  );
+
+  try {
+
+    const firebaseToken =
+      await user.getIdToken(true);
+
+    const response = await fetch(
+      API + "/verify-youtube",
+      {
+        method: "POST",
+        headers: {
+          Authorization:
+            "Bearer " + firebaseToken,
+
+          "Content-Type":
+            "application/json"
+        },
+
+        body: JSON.stringify({
+          accessToken: googleAccessToken
+        }),
+
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (
+      response.ok &&
+      data.success === true &&
+      data.verified === true &&
+      data.uid === user.uid &&
+      auth.currentUser?.uid === user.uid &&
+      data.channel
+    ) {
+
+      const channel = data.channel;
+
+      const fetchedAt =
+        new Date(
+          channel.youtubeFetchedAt
+        ).toLocaleString("ko-KR", {
+          timeZone: "Asia/Seoul"
+        });
+
+      show(
+        "유튜브 채널 인증 성공!\n\n" +
+
+        "HTTP 상태: " + response.status + "\n" +
+
+        "Firebase 로그인: 성공\n" +
+        "Google OAuth 검증: 성공\n" +
+        "Google 계정 일치: 성공\n" +
+        "YouTube 서버 조회: 성공\n\n" +
+
+        "━━━━━━━━━━━━━━━━━━\n" +
+
+        "채널명: " +
+        channel.channelName + "\n\n" +
+
+        "핸들: " +
+        (channel.handle || "없음") + "\n\n" +
+
+        "채널 ID:\n" +
+        channel.channelId + "\n\n" +
+
+        "서버 조회 시간:\n" +
+        fetchedAt + "\n" +
+
+        "━━━━━━━━━━━━━━━━━━\n\n" +
+
+        "실제 유튜브 채널 인증 완료",
+
+        "success"
+      );
+
+    } else {
+
+      show(
+        "유튜브 채널 인증 실패\n\n" +
+
+        "HTTP 상태: " +
+        response.status + "\n\n" +
+
+        (data.message || "인증 오류") +
+
+        "\n\nGoogle + YouTube 계정을 " +
+        "다시 연결해보세요.",
+
+        "error"
+      );
+
+    }
+
+  } catch (error) {
+
+    show(
+      "유튜브 서버 연결 오류\n\n" +
+      error.message,
+      "error"
+    );
+
+  } finally {
+
+    busy = false;
+    updateButtons();
 
   }
 
@@ -291,19 +587,32 @@ verifyButton.onclick = async () => {
 
 logoutButton.onclick = async () => {
 
+  busy = true;
+  clearGoogleToken();
+  updateButtons();
+
   try {
 
     await signOut(auth);
 
     show("로그아웃 완료");
 
-  } catch (error) {
+  } catch {
 
     show("로그아웃 실패", "error");
+
+  } finally {
+
+    busy = false;
+    updateButtons();
 
   }
 
 };
+
+window.addEventListener("pagehide", () => {
+  clearGoogleToken();
+});
 
 </script>
 
