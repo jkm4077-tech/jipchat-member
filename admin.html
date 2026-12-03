@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>집찾사 관리자센터</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f7f6fa;
+  color: #201d2b;
+  font-family: -apple-system, BlinkMacSystemFont,
+  "Malgun Gothic", sans-serif;
+}
+
+header {
+  background: white;
+  padding: 20px 25px;
+  border-bottom: 1px solid #e5e2ec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 900;
+  color: #7438df;
+}
+
+.logo small {
+  display: block;
+  color: #999;
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+}
+
+main {
+  max-width: 1400px;
+  margin: 25px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e8e4ee;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.login-card {
+  max-width: 450px;
+  margin: 70px auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: 25px;
+  margin-top: 0;
+}
+
+p {
+  color: #777383;
+  line-height: 1.7;
+}
+
+button {
+  border: none;
+  padding: 12px 17px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #7438df;
+  color: white;
+}
+
+.secondary {
+  background: #f0eafa;
+  color: #7438df;
+}
+
+.dark {
+  background: #201d2b;
+  color: white;
+}
+
+.danger {
+  background: #fff0f0;
+  color: #d63031;
+}
+
+.full {
+  width: 100%;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #777383;
+}
+
+.stat-number {
+  font-size: 36px;
+  font-weight: 900;
+  color: #7438df;
+  margin-top: 10px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+input {
+  flex: 1;
+  min-width: 180px;
+  padding: 14px;
+  font-size: 15px;
+  border: 1px solid #ddd8e8;
+  border-radius: 10px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #7438df;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+th {
+  background: #f5f2fa;
+  color: #777383;
+  text-align: left;
+  padding: 15px;
+}
+
+td {
+  padding: 15px;
+  border-bottom: 1px solid #eeeaf3;
+}
+
+td button {
+  margin: 2px;
+}
+
+tr:hover td {
+  background: #faf8ff;
+}
+
+.nickname {
+  font-weight: bold;
+  color: #7438df;
+}
+
+#message {
+  text-align: center;
+  white-space: pre-wrap;
+  color: #7438df;
+  font-size: 14px;
+}
+
+dialog {
+  width: min(92%, 520px);
+  border: none;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 20px 80px #0003;
+}
+
+dialog::backdrop {
+  background: #0008;
+}
+
+.field {
+  margin: 15px 0;
+}
+
+.field label {
+  display: block;
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+.field div {
+  background: #f6f4fa;
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  padding: 25px;
+  font-size: 12px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media(max-width: 600px) {
+  .logo {
+    font-size: 18px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .stats .card {
+    padding: 12px;
+  }
+
+  .stat-number {
+    font-size: 26px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+  }
+
+  .toolbar input {
+    width: 100%;
+    flex-basis: 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    집찾사 관리자센터
+    <small>JIPCHAT ADMIN</small>
+  </div>
+
+  <button id="logout" class="dark" hidden>
+    로그아웃
+  </button>
+</header>
+
+<main>
+
+  <section id="loginPage" class="card login-card">
+
+    <h1>관리자 로그인</h1>
+
+    <p>
+      집게를 찾는 사람들<br>
+      관리자 전용 회원관리 시스템입니다.
+    </p>
+
+    <button id="login" class="primary full">
+      Google 관리자 계정 로그인
+    </button>
+
+  </section>
+
+  <section id="dashboard" hidden>
+
+    <div class="stats">
+
+      <div class="card">
+        <div class="stat-label">전체 회원</div>
+        <div class="stat-number" id="total">0</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">오늘 등록·수정</div>
+        <div class="stat-number" id="today">0</div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">배송지 등록</div>
+        <div class="stat-number" id="delivery">0</div>
+      </div>
+
+    </div>
+
+    <section class="card">
+
+      <h1>회원 관리</h1>
+
+      <div class="toolbar">
+
+        <input id="search"
+          placeholder="닉네임, 이름, 전화번호 검색">
+
+        <button id="refresh" class="secondary">
+          새로고침
+        </button>
+
+        <button id="export" class="primary">
+          엑셀용 CSV 저장
+        </button>
+
+      </div>
+
+      <p id="count"></p>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>번호</th>
+              <th>유튜브 닉네임</th>
+              <th>받는 분</th>
+              <th>전화번호</th>
+              <th>배송지</th>
+              <th>최근 수정일</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+
+          <tbody id="memberList"></tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </section>
+
+  <p id="message" role="status"></p>
+
+</main>
+
+<dialog id="detailDialog">
+
+  <h2>회원 상세 정보</h2>
+
+  <div id="detailContent"></div>
+
+  <div class="actions">
+
+    <button id="copyAddress" class="primary">
+      배송정보 복사
+    </button>
+
+    <button id="deleteMember" class="danger">
+      회원 삭제
+    </button>
+
+    <button id="closeDialog" class="secondary">
+      닫기
+    </button>
+
+  </div>
+
+</dialog>
+
+<footer>
+  집게를 찾는 사람들 관리자센터<br>
+  관리자 외 접근 금지 · 테스트 버전
+</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  getDoc,
+  doc,
+  deleteDoc
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAx2H-j3JuSvv1ZE9qq5wiuuwaE2sjNWBc",
+  authDomain: "jipchat-member.firebaseapp.com",
+  projectId: "jipchat-member",
+  storageBucket: "jipchat-member.firebasestorage.app",
+  messagingSenderId: "615732111141",
+  appId: "1:615732111141:web:85602e7fd59a9c3e8d5ccc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const provider = new GoogleAuthProvider();
+
+provider.setCustomParameters({
+  prompt: "select_account"
+});
+
+const $ = id => document.getElementById(id);
+
+let members = [];
+let filtered = [];
+let selected = null;
+let isAdmin = false;
+let sessionVersion = 0;
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+function resetAdmin() {
+  isAdmin = false;
+  members = [];
+  filtered = [];
+  selected = null;
+  $("memberList").replaceChildren();
+  $("detailContent").replaceChildren();
+  $("search").value = "";
+  $("dashboard").hidden = true;
+  $("loginPage").hidden = false;
+
+  if ($("detailDialog").open) {
+    $("detailDialog").close();
+  }
+}
+
+function dateText(value) {
+
+  if (!value?.toDate) return "-";
+
+  return value.toDate().toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul"
+  });
+
+}
+
+function dateKey(date) {
+
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(date);
+
+}
+
+$("login").onclick = async () => {
+
+  $("login").disabled = true;
+  message("");
+
+  try {
+
+    await signInWithPopup(auth, provider);
+
+  } catch (error) {
+
+    message("로그인 실패: " + error.message);
+
+  } finally {
+
+    $("login").disabled = false;
+
+  }
+
+};
+
+$("logout").onclick = async () => {
+
+  sessionVersion++;
+  resetAdmin();
+
+  try {
+    await signOut(auth);
+    message("로그아웃되었습니다.");
+  } catch (error) {
+    message(error.message);
+  }
+
+};
+
+onAuthStateChanged(auth, async user => {
+
+  const version = ++sessionVersion;
+
+  resetAdmin();
+
+  $("logout").hidden = !user;
+
+  if (!user) return;
+
+  try {
+
+    const admin = await getDoc(
+      doc(db, "admins", user.uid)
+    );
+
+    if (version !== sessionVersion) return;
+
+    if (!admin.exists() ||
+        admin.data().enabled !== true) {
+
+      message("관리자 권한이 없는 계정입니다.");
+      await signOut(auth);
+      return;
+
+    }
+
+    isAdmin = true;
+
+    $("loginPage").hidden = true;
+    $("dashboard").hidden = false;
+
+    message("");
+
+    await loadMembers();
+
+  } catch (error) {
+
+    if (version !== sessionVersion) return;
+
+    resetAdmin();
+
+    message(
+      "관리자 권한 확인 실패: " + error.message
+    );
+
+  }
+
+});
+
+async function loadMembers() {
+
+  if (!isAdmin || !auth.currentUser) return;
+
+  const version = sessionVersion;
+
+  $("refresh").disabled = true;
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "members")
+    );
+
+    if (version !== sessionVersion || !isAdmin) return;
+
+    members = snapshot.docs.map(item => ({
+      ...item.data(),
+      id: item.id
+    }));
+
+    members.sort((a, b) =>
+      (b.updatedAt?.seconds || 0) -
+      (a.updatedAt?.seconds || 0)
+    );
+
+    updateStats();
+    renderMembers();
+
+    message("");
+
+  } catch (error) {
+
+    if (version !== sessionVersion) return;
+
+    members = [];
+    filtered = [];
+    updateStats();
+    renderMembers();
+
+    message("회원 조회 실패: " + error.message);
+
+  } finally {
+
+    $("refresh").disabled = false;
+
+  }
+
+}
+
+function updateStats() {
+
+  const today = dateKey(new Date());
+
+  $("total").textContent = members.length;
+
+  $("today").textContent = members.filter(m =>
+    m.updatedAt?.toDate &&
+    dateKey(m.updatedAt.toDate()) === today
+  ).length;
+
+  $("delivery").textContent =
+    members.filter(m => m.address).length;
+
+}
+
+function addCell(row, value, className = "") {
+
+  const cell = document.createElement("td");
+
+  cell.textContent = value || "-";
+
+  if (className) cell.className = className;
+
+  row.appendChild(cell);
+
+  return cell;
+
+}
+
+function renderMembers() {
+
+  const keyword =
+    $("search").value.trim().toLowerCase();
+
+  filtered = members.filter(m =>
+
+    [
+      m.handle,
+      m.channelName,
+      m.receiver,
+      m.phone,
+      m.address,
+      m.channelId
+    ].some(value =>
+      String(value || "")
+        .toLowerCase()
+        .includes(keyword)
+    )
+
+  );
+
+  $("count").textContent =
+    "검색 결과 " + filtered.length + "명";
+
+  const tbody = $("memberList");
+
+  tbody.replaceChildren();
+
+  filtered.forEach((member, index) => {
+
+    const row = document.createElement("tr");
+
+    addCell(row, String(index + 1));
+
+    addCell(
+      row,
+      member.handle || member.channelName,
+      "nickname"
+    );
+
+    addCell(row, member.receiver);
+    addCell(row, member.phone);
+    addCell(row, member.address);
+    addCell(row, dateText(member.updatedAt));
+
+    const cell = document.createElement("td");
+
+    const button = document.createElement("button");
+
+    button.textContent = "상세보기";
+    button.className = "secondary";
+
+    button.onclick = () => showDetail(member);
+
+    cell.appendChild(button);
+    row.appendChild(cell);
+    tbody.appendChild(row);
+
+  });
+
+}
+
+$("search").oninput = renderMembers;
+
+$("refresh").onclick = loadMembers;
+
+function showDetail(member) {
+
+  if (!isAdmin) return;
+
+  selected = member;
+
+  const content = $("detailContent");
+
+  content.replaceChildren();
+
+  const fields = [
+    ["유튜브 닉네임", member.handle],
+    ["유튜브 채널명", member.channelName],
+    ["유튜브 채널 ID", member.channelId],
+    ["받는 분", member.receiver],
+    ["전화번호", member.phone],
+    ["우편번호", member.postcode],
+    ["배송지", member.address],
+    ["상세 주소", member.detail],
+    ["최근 수정일", dateText(member.updatedAt)]
+  ];
+
+  fields.forEach(([name, value]) => {
+
+    const field = document.createElement("div");
+    field.className = "field";
+
+    const label = document.createElement("label");
+    label.textContent = name;
+
+    const data = document.createElement("div");
+    data.textContent = value || "-";
+
+    field.append(label, data);
+    content.appendChild(field);
+
+  });
+
+  $("detailDialog").showModal();
+
+}
+
+$("closeDialog").onclick = () => {
+
+  $("detailDialog").close();
+  selected = null;
+  $("detailContent").replaceChildren();
+
+};
+
+$("copyAddress").onclick = async () => {
+
+  if (!selected || !isAdmin) return;
+
+  const m = selected;
+
+  const text = [
+    "닉네임: " + (m.handle || m.channelName || ""),
+    "받는 분: " + (m.receiver || ""),
+    "전화번호: " + (m.phone || ""),
+    "우편번호: " + (m.postcode || ""),
+    "주소: " + (m.address || ""),
+    "상세주소: " + (m.detail || "")
+  ].join("\n");
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    alert("배송정보가 복사되었습니다.");
+
+  } catch (error) {
+
+    alert("복사 실패: " + error.message);
+
+  }
+
+};
+
+$("deleteMember").onclick = async () => {
+
+  if (!selected || !isAdmin) return;
+
+  const member = selected;
+
+  const ok = confirm(
+    (member.handle || member.channelName || "회원") +
+    "님의 배송 및 회원정보를 삭제할까요?\n" +
+    "삭제된 정보는 복구할 수 없습니다.\n" +
+    "Google 로그인 계정 자체는 삭제되지 않습니다."
+  );
+
+  if (!ok) return;
+
+  $("deleteMember").disabled = true;
+
+  try {
+
+    await deleteDoc(
+      doc(db, "members", member.id)
+    );
+
+    $("detailDialog").close();
+
+    selected = null;
+
+    $("detailContent").replaceChildren();
+
+    await loadMembers();
+
+    message("회원정보가 삭제되었습니다.");
+
+  } catch (error) {
+
+    alert("삭제 실패: " + error.message);
+
+  } finally {
+
+    $("deleteMember").disabled = false;
+
+  }
+
+};
+
+function csvValue(value) {
+
+  let text = String(value ?? "");
+
+  // 엑셀 수식 실행 방지
+  if (/^[\s]*[=+\-@]/.test(text) ||
+      /^[\t\r\n]/.test(text)) {
+    text = "'" + text;
+  }
+
+  return '"' + text.replace(/"/g, '""') + '"';
+
+}
+
+$("export").onclick = () => {
+
+  if (!isAdmin) return;
+
+  if (!filtered.length) {
+
+    alert("다운로드할 회원정보가 없습니다.");
+    return;
+
+  }
+
+  const ok = confirm(
+    "현재 검색 결과 " + filtered.length +
+    "명의 개인정보를 다운로드할까요?"
+  );
+
+  if (!ok) return;
+
+  const rows = [[
+    "유튜브 닉네임",
+    "채널명",
+    "채널 ID",
+    "받는 분",
+    "전화번호",
+    "우편번호",
+    "기본주소",
+    "상세주소",
+    "최근 수정일"
+  ]];
+
+  filtered.forEach(m => {
+
+    rows.push([
+      m.handle,
+      m.channelName,
+      m.channelId,
+      m.receiver,
+      m.phone ? "'" + m.phone : "",
+      m.postcode ? "'" + m.postcode : "",
+      m.address,
+      m.detail,
+      dateText(m.updatedAt)
+    ]);
+
+  });
+
+  const csv = "\uFEFF" + rows.map(row =>
+    row.map(csvValue).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "집찾사_회원명단_" +
+    dateKey(new Date()) + ".csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+};
+
+</script>
+
+</body>
+</html>
