@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>집찾사 공식 회원센터</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f7f6fa;
+  color: #201d2b;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "Malgun Gothic", sans-serif;
+}
+
+header {
+  background: white;
+  border-bottom: 1px solid #e9e6ef;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1.5px;
+  color: #7438df;
+}
+
+.logo small {
+  display: block;
+  font-size: 11px;
+  color: #888;
+  letter-spacing: 2px;
+}
+
+main {
+  max-width: 580px;
+  margin: 25px auto;
+  padding: 0 16px;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.progress span {
+  height: 6px;
+  flex: 1;
+  border-radius: 10px;
+  background: #e3dcef;
+}
+
+.progress span.active {
+  background: #7438df;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e8e4ee;
+  border-radius: 24px;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 26px;
+  letter-spacing: -1.3px;
+  margin: 0 0 12px;
+}
+
+h2 {
+  font-size: 19px;
+  margin: 0 0 15px;
+}
+
+p {
+  color: #777383;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.welcome {
+  background: #f5f1fc;
+  border-radius: 15px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+.welcome strong {
+  color: #7438df;
+}
+
+.connect {
+  border: 1.5px solid #e8e4ee;
+  border-radius: 18px;
+  padding: 18px;
+  margin: 20px 0;
+}
+
+.status {
+  background: #fff7e6;
+  color: #94651b;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.status.success {
+  background: #eaf8ef;
+  color: #21834a;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 20px 0 9px;
+}
+
+input {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  border: 1.5px solid #e8e4ee;
+  border-radius: 12px;
+  background: white;
+  outline: none;
+}
+
+input:focus {
+  border-color: #7438df;
+}
+
+input[readonly] {
+  background: #f4f2f7;
+  color: #777383;
+}
+
+button {
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 13px;
+  padding: 16px;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.primary {
+  width: 100%;
+  color: white;
+  background: #7438df;
+}
+
+.secondary {
+  background: #f0eafa;
+  color: #7438df;
+}
+
+.logout {
+  background: #201d2b;
+  color: white;
+  padding: 10px 17px;
+  font-size: 13px;
+  border-radius: 30px;
+}
+
+.address-row {
+  display: flex;
+  gap: 8px;
+}
+
+.address-row input {
+  min-width: 0;
+}
+
+.address-row button {
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.agreement {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #777383;
+  margin: 24px 0;
+}
+
+.agreement input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+footer {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  padding: 30px 0;
+  line-height: 1.8;
+}
+
+#message {
+  text-align: center;
+  font-size: 14px;
+  color: #7438df;
+  white-space: pre-wrap;
+}
+
+details {
+  margin-top: 16px;
+  font-size: 13px;
+  color: #777383;
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    집게를 찾는 사람들
+    <small>JIPCHAT MEMBERS</small>
+  </div>
+
+  <button class="logout" id="logout" hidden>
+    로그아웃
+  </button>
+</header>
+
+<main>
+
+  <div class="progress">
+    <span class="active"></span>
+    <span id="progress2"></span>
+  </div>
+
+  <section class="card">
+
+    <h1>처음 오신 것을 환영합니다!</h1>
+
+    <p>
+      유튜브 채널을 연결하고 배송 정보를 등록해 주세요.
+      한 번의 가입으로 편리하게 이용할 수 있습니다.
+    </p>
+
+    <div class="welcome">
+      <strong>집찾사 공식 회원센터</strong>
+      <p style="margin-bottom:0">
+        방송 참여부터 상품 배송까지,
+        하나의 계정으로 관리하세요.
+      </p>
+    </div>
+
+    <div class="connect">
+      <h2>유튜브 채널 연결</h2>
+
+      <div class="status" id="status">
+        유튜브 계정을 연결해 주세요.
+      </div>
+
+      <button class="primary" id="login">
+        Google 계정으로 연결하기
+      </button>
+
+      <p>
+        방송 채팅에 사용하는 구글 계정을 선택해 주세요.
+      </p>
+    </div>
+
+    <form id="memberForm">
+
+      <label for="nickname">
+        유튜브 닉네임
+      </label>
+
+      <input id="nickname"
+        placeholder="채널 연결 후 자동 입력"
+        readonly>
+
+      <label for="receiver">받는 분 이름</label>
+
+      <input id="receiver"
+        placeholder="예) 홍길동"
+        maxlength="40"
+        autocomplete="name"
+        required>
+
+      <label for="phone">휴대전화 번호</label>
+
+      <input id="phone"
+        type="tel"
+        placeholder="010-0000-0000"
+        autocomplete="tel"
+        maxlength="20"
+        required>
+
+      <label for="postcode">배송지</label>
+
+      <div class="address-row">
+        <input id="postcode"
+          placeholder="우편번호"
+          readonly required>
+
+        <button type="button"
+          class="secondary"
+          id="searchAddress">
+          주소 검색
+        </button>
+      </div>
+
+      <input id="address"
+        style="margin-top:8px"
+        placeholder="기본 주소"
+        readonly required>
+
+      <input id="detail"
+        style="margin-top:8px"
+        placeholder="상세 주소"
+        maxlength="200">
+
+      <details>
+        <summary>개인정보 수집 및 이용 안내 (테스트용)</summary>
+        <p>
+          수집 항목: 유튜브 채널 정보, 이름,
+          전화번호, 배송지.<br>
+          이용 목적: 회원 식별 및 상품 배송.<br>
+          현재 개발 및 테스트 단계이며,
+          실제 개인정보를 입력하지 마세요.
+        </p>
+      </details>
+
+      <label class="agreement">
+        <input type="checkbox" id="agree" required>
+        개인정보 수집 및 이용에 동의합니다.
+      </label>
+
+      <button type="submit"
+        class="primary"
+        id="save" disabled>
+        회원가입 완료
+      </button>
+
+    </form>
+
+    <p id="message" role="status"></p>
+
+  </section>
+
+  <footer>
+    집게를 찾는 사람들 공식 회원센터<br>
+    © JIPCHAT MEMBERS<br>
+    개발 및 테스트 버전
+  </footer>
+
+</main>
+
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAx2H-j3JuSvv1ZE9qq5wiuuwaE2sjNWBc",
+  authDomain: "jipchat-member.firebaseapp.com",
+  projectId: "jipchat-member",
+  storageBucket: "jipchat-member.firebasestorage.app",
+  messagingSenderId: "615732111141",
+  appId: "1:615732111141:web:85602e7fd59a9c3e8d5ccc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const provider = new GoogleAuthProvider();
+
+provider.addScope(
+  "https://www.googleapis.com/auth/youtube.readonly"
+);
+
+provider.setCustomParameters({
+  prompt: "select_account"
+});
+
+const $ = id => document.getElementById(id);
+
+let channel = null;
+let channelUid = null;
+let existing = false;
+
+function message(text) {
+  $("message").textContent = text;
+}
+
+function updateStatus(text, success = false) {
+  $("status").textContent = text;
+  $("status").classList.toggle("success", success);
+}
+
+function clearForm() {
+  $("memberForm").reset();
+  $("nickname").value = "";
+  $("save").disabled = true;
+  $("save").textContent = "회원가입 완료";
+  $("progress2").classList.remove("active");
+  channel = null;
+  channelUid = null;
+  existing = false;
+}
+
+$("login").onclick = async () => {
+
+  $("login").disabled = true;
+  $("save").disabled = true;
+  channel = null;
+  channelUid = null;
+  message("");
+
+  try {
+
+    const result = await signInWithPopup(
+      auth, provider
+    );
+
+    const credential =
+      GoogleAuthProvider.credentialFromResult(result);
+
+    const token = credential?.accessToken;
+
+    if (!token) {
+      throw new Error("유튜브 인증 정보를 받지 못했습니다.");
+    }
+
+    const response = await fetch(
+      "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
+      {
+        headers: {
+          Authorization: "Bearer " + token
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("유튜브 채널 조회 실패: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data.items || data.items.length !== 1) {
+      throw new Error(
+        "유튜브 채널을 하나 선택하여 다시 연결해 주세요."
+      );
+    }
+
+    const item = data.items[0];
+
+    if (auth.currentUser?.uid !== result.user.uid) {
+      throw new Error("로그인 계정이 변경되었습니다.");
+    }
+
+    channel = {
+      channelId: item.id,
+      channelName: item.snippet.title,
+      handle: item.snippet.customUrl || ""
+    };
+
+    channelUid = result.user.uid;
+
+    $("nickname").value =
+      channel.handle || channel.channelName;
+
+    updateStatus(
+      channel.channelName + " 채널 연결 완료",
+      true
+    );
+
+    $("login").textContent = "유튜브 계정 다시 연결";
+    $("progress2").classList.add("active");
+    $("save").disabled = false;
+
+  } catch (error) {
+
+    channel = null;
+    channelUid = null;
+    $("save").disabled = true;
+    updateStatus("유튜브 계정을 다시 연결해 주세요.");
+    message(error.message);
+
+  } finally {
+
+    $("login").disabled = false;
+
+  }
+
+};
+
+$("logout").onclick = async () => {
+
+  try {
+    await signOut(auth);
+    clearForm();
+    message("로그아웃되었습니다.");
+  } catch (error) {
+    message(error.message);
+  }
+
+};
+
+onAuthStateChanged(auth, async user => {
+
+  $("logout").hidden = !user;
+
+  if (!user) {
+
+    clearForm();
+    updateStatus("유튜브 계정을 연결해 주세요.");
+    $("login").textContent = "Google 계정으로 연결하기";
+    return;
+
+  }
+
+  try {
+
+    const snapshot = await getDoc(
+      doc(db, "members", user.uid)
+    );
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    if (snapshot.exists()) {
+
+      existing = true;
+      const data = snapshot.data();
+
+      $("receiver").value = data.receiver || "";
+      $("phone").value = data.phone || "";
+      $("postcode").value = data.postcode || "";
+      $("address").value = data.address || "";
+      $("detail").value = data.detail || "";
+
+      $("save").textContent = "회원 정보 수정";
+
+    }
+
+  } catch (error) {
+
+    console.warn("회원 조회:", error.code);
+
+  }
+
+});
+
+$("searchAddress").onclick = () => {
+
+  if (!window.daum?.Postcode) {
+    message("주소 검색을 불러오지 못했습니다.");
+    return;
+  }
+
+  new daum.Postcode({
+
+    oncomplete: function(data) {
+
+      $("postcode").value = data.zonecode;
+      $("address").value =
+        data.roadAddress || data.jibunAddress;
+
+      $("detail").focus();
+
+    }
+
+  }).open();
+
+};
+
+$("memberForm").onsubmit = async event => {
+
+  event.preventDefault();
+
+  const user = auth.currentUser;
+
+  if (!user || !channel || channelUid !== user.uid) {
+    message("유튜브 계정을 먼저 연결해 주세요.");
+    return;
+  }
+
+  if (!$("agree").checked) {
+    message("개인정보 이용에 동의해 주세요.");
+    return;
+  }
+
+  if (!$("postcode").value || !$("address").value) {
+    message("배송지를 검색해 주세요.");
+    return;
+  }
+
+  $("save").disabled = true;
+
+  try {
+
+    const member = {
+      uid: user.uid,
+      channelId: channel.channelId,
+      channelName: channel.channelName,
+      handle: channel.handle,
+      receiver: $("receiver").value.trim(),
+      phone: $("phone").value.trim(),
+      postcode: $("postcode").value,
+      address: $("address").value,
+      detail: $("detail").value.trim(),
+      consent: true,
+      updatedAt: serverTimestamp()
+    };
+
+    await setDoc(
+      doc(db, "members", user.uid),
+      member,
+      { merge: true }
+    );
+
+    message(
+      existing
+      ? "회원 정보가 수정되었습니다."
+      : "집찾사 회원가입이 완료되었습니다!"
+    );
+
+    existing = true;
+    $("save").textContent = "회원 정보 수정";
+
+  } catch (error) {
+
+    message(
+      "저장 실패: " + error.message
+    );
+
+  } finally {
+
+    $("save").disabled = false;
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>
