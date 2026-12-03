@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -228,6 +229,10 @@ details {
   color: #777383;
 }
 
+a {
+  color: #7438df;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -287,7 +292,7 @@ details {
       </p>
     </div>
 
-    <form id="memberForm">
+    <form id="memberForm" hidden>
 
       <label for="nickname">
         유튜브 닉네임
@@ -317,6 +322,7 @@ details {
       <label for="postcode">배송지</label>
 
       <div class="address-row">
+
         <input id="postcode"
           placeholder="우편번호"
           readonly required>
@@ -326,6 +332,7 @@ details {
           id="searchAddress">
           주소 검색
         </button>
+
       </div>
 
       <input id="address"
@@ -339,19 +346,44 @@ details {
         maxlength="200">
 
       <details>
-        <summary>개인정보 수집 및 이용 안내 (테스트용)</summary>
+        <summary>개인정보 수집 및 이용 안내</summary>
+
         <p>
           수집 항목: 유튜브 채널 정보, 이름,
           전화번호, 배송지.<br>
+
           이용 목적: 회원 식별 및 상품 배송.<br>
-          현재 개발 및 테스트 단계이며,
-          실제 개인정보를 입력하지 마세요.
+
+          보유 기간: 회원 탈퇴 또는 삭제 요청 시까지
+          (API 데이터는 별도 정책 적용).<br>
+
+          동의를 거부할 수 있으나 회원 등록은 제한됩니다.<br>
+
+          <a href="./privacy.html"
+             target="_blank"
+             rel="noopener">
+            개인정보처리방침
+          </a>
+
+          ·
+
+          <a href="./terms.html"
+             target="_blank"
+             rel="noopener">
+            이용약관
+          </a>
+
         </p>
       </details>
 
       <label class="agreement">
         <input type="checkbox" id="agree" required>
         개인정보 수집 및 이용에 동의합니다.
+      </label>
+
+      <label class="agreement">
+        <input type="checkbox" id="termsAgree" required>
+        서비스 이용약관에 동의합니다. (만 14세 이상)
       </label>
 
       <button type="submit"
@@ -362,14 +394,52 @@ details {
 
     </form>
 
+    <div id="accountTools"
+         hidden
+         style="margin-top:20px">
+
+      <button type="button"
+              class="secondary"
+              id="deleteRequest">
+        회원 탈퇴 및 개인정보 삭제 요청
+      </button>
+
+      <p>
+        <a href="https://myaccount.google.com/connections"
+           target="_blank"
+           rel="noopener">
+          Google 계정 연결 해제
+        </a>
+
+        · 연결 해제만으로 저장된 회원정보가
+        삭제되지는 않습니다.
+      </p>
+
+    </div>
+
     <p id="message" role="status"></p>
 
   </section>
 
   <footer>
+
     집게를 찾는 사람들 공식 회원센터<br>
     © JIPCHAT MEMBERS<br>
-    개발 및 테스트 버전
+
+    <a href="./home.html">공식 홈페이지</a>
+
+    ·
+
+    <a href="./privacy.html">개인정보처리방침</a>
+
+    ·
+
+    <a href="./terms.html">이용약관</a>
+
+    <br>
+
+    V3 · 인증 준비 중
+
   </footer>
 
 </main>
@@ -427,6 +497,9 @@ const $ = id => document.getElementById(id);
 let channel = null;
 let channelUid = null;
 let existing = false;
+let formUid = null;
+let loadVersion = 0;
+let fetchedAt = null;
 
 function message(text) {
   $("message").textContent = text;
@@ -438,22 +511,34 @@ function updateStatus(text, success = false) {
 }
 
 function clearForm() {
+
   $("memberForm").reset();
+  $("memberForm").hidden = true;
+
+  fetchedAt = null;
+
   $("nickname").value = "";
   $("save").disabled = true;
   $("save").textContent = "회원가입 완료";
+
   $("progress2").classList.remove("active");
+
   channel = null;
   channelUid = null;
   existing = false;
+
 }
 
 $("login").onclick = async () => {
 
   $("login").disabled = true;
   $("save").disabled = true;
-  channel = null;
-  channelUid = null;
+
+  clearForm();
+
+  formUid = null;
+  ++loadVersion;
+
   message("");
 
   try {
@@ -468,7 +553,9 @@ $("login").onclick = async () => {
     const token = credential?.accessToken;
 
     if (!token) {
-      throw new Error("유튜브 인증 정보를 받지 못했습니다.");
+      throw new Error(
+        "유튜브 인증 정보를 받지 못했습니다."
+      );
     }
 
     const response = await fetch(
@@ -481,7 +568,9 @@ $("login").onclick = async () => {
     );
 
     if (!response.ok) {
-      throw new Error("유튜브 채널 조회 실패: " + response.status);
+      throw new Error(
+        "유튜브 채널 조회 실패: " + response.status
+      );
     }
 
     const data = await response.json();
@@ -497,6 +586,14 @@ $("login").onclick = async () => {
     if (auth.currentUser?.uid !== result.user.uid) {
       throw new Error("로그인 계정이 변경되었습니다.");
     }
+
+    await loadMember(result.user);
+
+    if (auth.currentUser?.uid !== result.user.uid) {
+      throw new Error("로그인 계정이 변경되었습니다.");
+    }
+
+    fetchedAt = Date.now();
 
     channel = {
       channelId: item.id,
@@ -515,15 +612,24 @@ $("login").onclick = async () => {
     );
 
     $("login").textContent = "유튜브 계정 다시 연결";
+
     $("progress2").classList.add("active");
+
+    $("memberForm").hidden = false;
+
     $("save").disabled = false;
 
   } catch (error) {
 
     channel = null;
     channelUid = null;
+
     $("save").disabled = true;
-    updateStatus("유튜브 계정을 다시 연결해 주세요.");
+
+    updateStatus(
+      "유튜브 계정을 다시 연결해 주세요."
+    );
+
     message(error.message);
 
   } finally {
@@ -537,71 +643,141 @@ $("login").onclick = async () => {
 $("logout").onclick = async () => {
 
   try {
+
     await signOut(auth);
+
     clearForm();
+
     message("로그아웃되었습니다.");
+
   } catch (error) {
+
     message(error.message);
+
   }
 
 };
 
-onAuthStateChanged(auth, async user => {
+async function loadMember(user) {
 
-  $("logout").hidden = !user;
+  const version = ++loadVersion;
 
-  if (!user) {
+  if (formUid !== user.uid) {
 
     clearForm();
-    updateStatus("유튜브 계정을 연결해 주세요.");
-    $("login").textContent = "Google 계정으로 연결하기";
-    return;
+
+    formUid = user.uid;
 
   }
 
-  try {
+  const snapshot = await getDoc(
+    doc(db, "members", user.uid)
+  );
 
-    const snapshot = await getDoc(
-      doc(db, "members", user.uid)
-    );
+  if (
+    version !== loadVersion ||
+    auth.currentUser?.uid !== user.uid
+  ) return;
 
-    if (auth.currentUser?.uid !== user.uid) return;
+  existing = snapshot.exists();
 
-    if (snapshot.exists()) {
+  if (existing) {
 
-      existing = true;
-      const data = snapshot.data();
+    const data = snapshot.data();
 
-      $("receiver").value = data.receiver || "";
-      $("phone").value = data.phone || "";
-      $("postcode").value = data.postcode || "";
-      $("address").value = data.address || "";
-      $("detail").value = data.detail || "";
+    for (const field of [
+      "receiver",
+      "phone",
+      "postcode",
+      "address",
+      "detail"
+    ]) {
 
-      $("save").textContent = "회원 정보 수정";
+      $(field).value = data[field] || "";
 
     }
 
-  } catch (error) {
+    $("save").textContent = "회원 정보 수정";
 
-    console.warn("회원 조회:", error.code);
+  }
+
+}
+
+onAuthStateChanged(auth, user => {
+
+  $("logout").hidden = !user;
+
+  $("accountTools").hidden = !user;
+
+  if (formUid !== (user?.uid || null)) {
+
+    ++loadVersion;
+
+    clearForm();
+
+    formUid = user?.uid || null;
+
+  }
+
+  if (!user) {
+
+    updateStatus(
+      "유튜브 계정을 연결해 주세요."
+    );
+
+    $("login").textContent =
+      "Google 계정으로 연결하기";
 
   }
 
 });
 
+$("deleteRequest").onclick = () => {
+
+  if (!auth.currentUser) return;
+
+  location.href =
+    "mailto:jkm4077@gmail.com?subject=" +
+
+    encodeURIComponent(
+      "집찾사 회원 탈퇴 및 개인정보 삭제 요청"
+    ) +
+
+    "&body=" +
+
+    encodeURIComponent(
+      "회원 탈퇴 및 개인정보 삭제를 요청합니다.\n회원 식별자: "
+      + auth.currentUser.uid
+    );
+
+};
+
 $("searchAddress").onclick = () => {
 
   if (!window.daum?.Postcode) {
-    message("주소 검색을 불러오지 못했습니다.");
+
+    message(
+      "주소 검색을 불러오지 못했습니다."
+    );
+
     return;
+
   }
+
+  const addressUid = auth.currentUser?.uid;
 
   new daum.Postcode({
 
     oncomplete: function(data) {
 
+      if (
+        !addressUid ||
+        auth.currentUser?.uid !== addressUid ||
+        channelUid !== addressUid
+      ) return;
+
       $("postcode").value = data.zonecode;
+
       $("address").value =
         data.roadAddress || data.jibunAddress;
 
@@ -619,19 +795,55 @@ $("memberForm").onsubmit = async event => {
 
   const user = auth.currentUser;
 
-  if (!user || !channel || channelUid !== user.uid) {
-    message("유튜브 계정을 먼저 연결해 주세요.");
+  if (
+    !user ||
+    !channel ||
+    channelUid !== user.uid
+  ) {
+
+    message(
+      "유튜브 계정을 먼저 연결해 주세요."
+    );
+
     return;
+
   }
 
-  if (!$("agree").checked) {
-    message("개인정보 이용에 동의해 주세요.");
+  if (
+    !fetchedAt ||
+    Date.now() - fetchedAt > 3600000
+  ) {
+
+    message(
+      "유튜브 계정을 다시 연결해 주세요."
+    );
+
     return;
+
   }
 
-  if (!$("postcode").value || !$("address").value) {
+  if (
+    !$("agree").checked ||
+    !$("termsAgree").checked
+  ) {
+
+    message(
+      "개인정보 이용에 동의해 주세요."
+    );
+
+    return;
+
+  }
+
+  if (
+    !$("postcode").value ||
+    !$("address").value
+  ) {
+
     message("배송지를 검색해 주세요.");
+
     return;
+
   }
 
   $("save").disabled = true;
@@ -639,32 +851,69 @@ $("memberForm").onsubmit = async event => {
   try {
 
     const member = {
+
       uid: user.uid,
+
       channelId: channel.channelId,
+
       channelName: channel.channelName,
+
       handle: channel.handle,
+
       receiver: $("receiver").value.trim(),
+
       phone: $("phone").value.trim(),
+
       postcode: $("postcode").value,
+
       address: $("address").value,
+
       detail: $("detail").value.trim(),
+
       consent: true,
+
+      termsConsent: true,
+
+      consentVersion: "2.0",
+
+      youtubeFetchedAt: new Date(fetchedAt),
+
       updatedAt: serverTimestamp()
+
     };
 
+    if (auth.currentUser?.uid !== user.uid) {
+
+      throw new Error(
+        "로그인 계정이 변경되었습니다."
+      );
+
+    }
+
     await setDoc(
+
       doc(db, "members", user.uid),
+
       member,
+
       { merge: true }
+
     );
 
+    if (auth.currentUser?.uid !== user.uid) return;
+
     message(
+
       existing
+
       ? "회원 정보가 수정되었습니다."
+
       : "집찾사 회원가입이 완료되었습니다!"
+
     );
 
     existing = true;
+
     $("save").textContent = "회원 정보 수정";
 
   } catch (error) {
@@ -675,7 +924,9 @@ $("memberForm").onsubmit = async event => {
 
   } finally {
 
-    $("save").disabled = false;
+    $("save").disabled =
+      !channel ||
+      channelUid !== auth.currentUser?.uid;
 
   }
 
