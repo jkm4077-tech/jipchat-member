@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>집찾사 서버 인증 테스트</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #100b20;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: 92%;
+  max-width: 460px;
+  padding: 30px;
+  background: #211735;
+  border: 1px solid #7650bb;
+  border-radius: 24px;
+  text-align: center;
+}
+
+h1 {
+  color: #e5b4ff;
+  font-size: 25px;
+}
+
+p {
+  color: #ccc;
+  line-height: 1.6;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 12px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#login {
+  background: white;
+  color: #222;
+}
+
+#verify {
+  background: #9333ea;
+  color: white;
+}
+
+#logout {
+  background: #453653;
+  color: white;
+}
+
+#result {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #100b20;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.success {
+  color: #4ade80;
+}
+
+.error {
+  color: #ff7777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>집찾사 공식 회원센터</h1>
+
+  <p>Firebase + Cloudflare<br>서버 인증 테스트 V1</p>
+
+  <button id="login">
+    Google 계정 로그인
+  </button>
+
+  <button id="verify" disabled>
+    서버 인증 테스트
+  </button>
+
+  <button id="logout" disabled>
+    로그아웃
+  </button>
+
+  <div id="result">
+    로그인 대기 중
+  </div>
+
+</div>
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAx2H-j3JuSvv1ZE9qq5wiuuwaE2sjNWBc",
+  authDomain: "jipchat-member.firebaseapp.com",
+  projectId: "jipchat-member",
+  storageBucket: "jipchat-member.firebasestorage.app",
+  messagingSenderId: "615732111141",
+  appId: "1:615732111141:web:85602e7fd59a9c3e8d5ccc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const API =
+  "https://jipchat-member-api.jkm4088.workers.dev";
+
+const loginButton =
+  document.getElementById("login");
+
+const verifyButton =
+  document.getElementById("verify");
+
+const logoutButton =
+  document.getElementById("logout");
+
+const result =
+  document.getElementById("result");
+
+function show(message, type = "") {
+  result.textContent = message;
+  result.className = type;
+}
+
+onAuthStateChanged(auth, user => {
+
+  loginButton.disabled = !!user;
+  verifyButton.disabled = !user;
+  logoutButton.disabled = !user;
+
+  if (user) {
+
+    show(
+      "Google 로그인 성공\n\n" +
+      "서버 인증 테스트 버튼을 눌러주세요.",
+      "success"
+    );
+
+  } else {
+
+    show("로그인 대기 중");
+
+  }
+
+});
+
+loginButton.onclick = async () => {
+
+  loginButton.disabled = true;
+
+  try {
+
+    const provider = new GoogleAuthProvider();
+
+    provider.setCustomParameters({
+      prompt: "select_account"
+    });
+
+    await signInWithPopup(auth, provider);
+
+  } catch (error) {
+
+    show(
+      "로그인 실패\n" + error.code,
+      "error"
+    );
+
+  } finally {
+
+    loginButton.disabled = !!auth.currentUser;
+
+  }
+
+};
+
+verifyButton.onclick = async () => {
+
+  const user = auth.currentUser;
+
+  if (!user) {
+    show("로그인이 필요합니다.", "error");
+    return;
+  }
+
+  verifyButton.disabled = true;
+  logoutButton.disabled = true;
+
+  show("서버 인증 확인 중...");
+
+  try {
+
+    const token = await user.getIdToken(true);
+
+    const response = await fetch(
+      API + "/verify",
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + token
+        },
+        cache: "no-store"
+      }
+    );
+
+    const data = await response.json();
+
+    if (
+      response.ok &&
+      data.success === true &&
+      data.uid === user.uid
+    ) {
+
+      show(
+        "서버 인증 성공!\n\n" +
+        "HTTP 상태: " + response.status + "\n" +
+        "Firebase 인증: 성공\n" +
+        "Cloudflare 인증: 성공\n" +
+        "사용자 UID 일치: 성공",
+        "success"
+      );
+
+    } else {
+
+      show(
+        "서버 인증 실패\n\n" +
+        "HTTP 상태: " + response.status + "\n" +
+        (data.message || "UID 불일치 또는 인증 오류"),
+        "error"
+      );
+
+    }
+
+  } catch (error) {
+
+    show(
+      "서버 연결 오류\n" + error.message,
+      "error"
+    );
+
+  } finally {
+
+    verifyButton.disabled = !auth.currentUser;
+    logoutButton.disabled = !auth.currentUser;
+
+  }
+
+};
+
+logoutButton.onclick = async () => {
+
+  try {
+
+    await signOut(auth);
+
+    show("로그아웃 완료");
+
+  } catch (error) {
+
+    show("로그아웃 실패", "error");
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>
