@@ -4,7 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>집찾사 통합 보안 테스트 V5</title>
+<title>집찾사 통합 보안 테스트 V7</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -66,7 +67,7 @@ button:disabled{
   color:#e5b4ff;
   font-weight:bold;
 }
-#account,#result,#accountPair{
+#account,#result,#accountPair,#deleteStatus{
   padding:16px;
   margin-top:16px;
   background:#100b20;
@@ -81,7 +82,7 @@ button:disabled{
 .warning{color:#facc15}
 .stats{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,1fr);
   gap:8px;
   margin-top:20px;
 }
@@ -100,6 +101,7 @@ button:disabled{
 #totalCount{color:#d8b4fe}
 #passCount{color:#4ade80}
 #failCount{color:#ff7777}
+#pendingCount{color:#facc15}
 .info{
   color:#b9a7d5;
   font-size:13px;
@@ -122,158 +124,192 @@ input{
   margin-top:14px;
   font-size:13px;
 }
-.checkline input{width:auto;margin:0}
+.checkline input{
+  width:auto;
+  margin:0;
+}
 a{color:#d8b4fe}
+details{
+  margin-top:16px;
+  padding:14px;
+  border:1px solid #59436d;
+  border-radius:12px;
+}
+summary{
+  cursor:pointer;
+  color:#e5b4ff;
+  font-weight:bold;
+}
+.progress{
+  margin-top:14px;
+  height:10px;
+  background:#100b20;
+  border-radius:10px;
+  overflow:hidden;
+}
+#progressBar{
+  width:0;
+  height:100%;
+  background:#22c55e;
+  transition:width .3s;
+}
 </style>
 </head>
+
 <body>
+
 <div class="container">
 
 <h1>집찾사 공식 회원센터</h1>
+
 <p class="subtitle">
 Firebase + Cloudflare + YouTube<br>
-통합 보안 테스트 V5.0
+통합 보안 테스트 V7.0<br>
+총 28개 보안 검증
 </p>
 
 <div id="account">로그인 상태 확인 중...</div>
 
 <div class="stats">
   <div class="stat">
-    <strong id="totalCount">0</strong>테스트
+    <strong id="totalCount">0</strong>
+    실행
   </div>
   <div class="stat">
-    <strong id="passCount">0</strong>통과
+    <strong id="passCount">0</strong>
+    통과
   </div>
   <div class="stat">
-    <strong id="failCount">0</strong>실패
+    <strong id="failCount">0</strong>
+    실패
+  </div>
+  <div class="stat">
+    <strong id="pendingCount">28</strong>
+    대기
   </div>
 </div>
 
-<div class="section">01. 정상 인증 테스트</div>
+<div class="progress">
+  <div id="progressBar"></div>
+</div>
 
-<button id="login" class="white" disabled>
+<div class="section">01. 계정 연결</div>
+
+<button id="login" class="white">
 Google + YouTube 계정 연결
 </button>
 
-<button id="verify" class="purple" disabled>
-Firebase 서버 인증
+<button id="loginBasic" class="white">
+Google 기본 로그인 (탈퇴 검사 전용)
 </button>
 
-<button id="youtube" class="red" disabled>
-유튜브 채널 소유권 인증
+<button id="reauth" class="purple">
+현재 계정 다시 인증
 </button>
 
-<div class="section">02. 비정상 접근 차단</div>
+<div id="deleteStatus">
+탈퇴 모의 검사 대기 중
+</div>
 
-<button id="noToken" class="blue" disabled>
-비로그인 접근 차단
+<div class="section">02. 기본 보안 테스트</div>
+
+<button id="runAll" class="green">
+기본 보안 테스트 14개 실행
 </button>
 
-<button id="fakeFirebase" class="blue" disabled>
-가짜 Firebase 토큰 차단
-</button>
-
-<button id="fakeGoogle" class="blue" disabled>
-가짜 Google 토큰 차단
-</button>
-
-<button id="emptyGoogle" class="blue" disabled>
-Google 토큰 누락 차단
-</button>
-
-<button id="tamperedFirebase" class="blue" disabled>
-Firebase 서명 변조 차단
-</button>
+<details>
+<summary>개별 기본 보안 테스트</summary>
+<div id="basicButtons"></div>
+</details>
 
 <div class="section">03. 다른 계정 인증정보 차단</div>
 
 <p class="info">
 첫 번째 계정은 관리자 계정,
 두 번째 계정은 일반 회원 계정을 사용하세요.
-본인이 관리하는 계정만 사용하세요.
+본인이 관리하는 테스트 계정만 사용하세요.
 </p>
 
 <div id="accountPair">첫 번째 계정 준비 전</div>
 
-<button id="saveAccountA" class="orange" disabled>
+<button id="saveAccountA" class="orange">
 ① 첫 번째 계정 인증정보 준비
 </button>
 
-<button id="switchAccount" class="orange" disabled>
+<button id="switchAccount" class="orange">
 ② 두 번째 Google 계정 연결
 </button>
 
-<button id="mismatch" class="orange" disabled>
+<button id="mismatch" class="orange">
 ③ 다른 계정 인증정보 차단
 </button>
 
-<button id="clearAccountA" class="gray" disabled>
+<button id="clearAccountA" class="gray">
 임시 인증정보 삭제
 </button>
 
-<div class="section">04. Firestore 서버 저장 테스트</div>
-
-<button id="storageTest" class="green" disabled>
-Firestore 서버 연결 확인
-</button>
-
-<button id="invalidPhone" class="blue" disabled>
-잘못된 전화번호 저장 차단
-</button>
-
-<button id="invalidPostcode" class="blue" disabled>
-잘못된 우편번호 저장 차단
-</button>
-
-<button id="missingConsent" class="blue" disabled>
-개인정보 미동의 저장 차단
-</button>
-
-<button id="fakeChannel" class="blue" disabled>
-유튜브 채널 정보 위조 차단
-</button>
-
-<button id="fakeUid" class="blue" disabled>
-다른 회원 UID 지정 차단
-</button>
-
-<button id="invalidSaveToken" class="blue" disabled>
-가짜 Google 토큰 저장 차단
-</button>
-
-<div class="section">05. Firestore 직접 접근 보안</div>
+<div class="section">04. Firestore 직접 접근 보안</div>
 
 <p class="info">
-일반 회원 계정으로 실행하세요.
-직접 저장 테스트는 기존 회원 문서의 UID를
-동일한 값으로 다시 쓰는 방식입니다.
-다른 회원정보는 화면에 출력하지 않습니다.
+회원가입이 완료된 일반 회원 계정으로 실행하세요.
+직접 쓰기 검사는 기존 UID와 동일한 값만 사용합니다.
 </p>
 
-<button id="directWrite" class="orange" disabled>
-Firestore 직접 저장 차단 테스트
-</button>
-
-<button id="otherRead" class="orange" disabled>
-다른 회원 개인정보 접근 차단
-</button>
-
-<button id="listBlock" class="orange" disabled>
-일반 회원 전체 회원목록 조회 차단
-</button>
-
-<button id="runFirestore" class="green" disabled>
+<button id="runFirestore" class="green">
 Firestore 추가 보안 테스트 3개 실행
 </button>
 
+<details>
+<summary>개별 Firestore 테스트</summary>
+<div id="firestoreButtons"></div>
+</details>
+
+<div class="section">05. 회원 탈퇴 보안 테스트 V7</div>
+
+<p class="info">
+현재 서버는 dry-run 모드입니다.
+실제 삭제 기능은 비활성화되어 있어야 합니다.
+테스트 전에 서버 상태를 확인합니다.
+</p>
+
+<button id="checkServer" class="purple">
+V7 서버 안전 설정 확인
+</button>
+
+<button id="runDelete" class="green">
+일반 회원 탈퇴 보안 테스트 8개 실행
+</button>
+
+<button id="adminDelete" class="orange">
+관리자 계정 탈퇴 차단 테스트
+</button>
+
+<button id="expiredDelete" class="orange">
+5분 경과 인증 차단 테스트
+</button>
+
+<p class="info">
+관리자 테스트는 관리자 계정으로 실행하세요.
+5분 경과 테스트는 일반 회원 로그인 후
+5분 10초 이상 기다렸다 실행하세요.
+</p>
+
+<details>
+<summary>개별 회원 탈퇴 테스트</summary>
+<div id="deleteButtons"></div>
+</details>
+
 <div class="section">06. 실제 회원정보 서버 저장</div>
+
+<details>
+<summary>실제 저장 테스트 열기</summary>
 
 <p class="info">
 실제 회원정보가 저장됩니다.
-기존 정보가 있다면 수정되므로 확인 후 실행하세요.
+기존 정보가 수정될 수 있으니 확인 후 실행하세요.
 </p>
 
-<button id="loadMember" class="purple" disabled>
+<button id="loadMember" class="purple">
 기존 내 회원정보 불러오기
 </button>
 
@@ -288,7 +324,8 @@ Firestore 추가 보안 테스트 3개 실행
 <span>
 <a href="./privacy.html" target="_blank" rel="noopener">
 개인정보처리방침
-</a> 확인 및 수집·이용 동의
+</a>
+확인 및 수집·이용 동의
 </span>
 </label>
 
@@ -297,40 +334,40 @@ Firestore 추가 보안 테스트 3개 실행
 <span>
 <a href="./terms.html" target="_blank" rel="noopener">
 이용약관
-</a> 동의
+</a>
+동의
 </span>
 </label>
 
-<button id="saveMember" class="red" disabled>
+<button id="saveMember" class="red">
 실제 회원정보 서버 저장 실행
 </button>
 
-<div class="section">07. 전체 테스트 및 결과 관리</div>
+</details>
 
-<button id="runAll" class="green" disabled>
-전체 기본 보안 테스트 14개 실행
-</button>
+<div class="section">07. 전체 결과 관리</div>
 
-<button id="copyResults" class="purple" disabled>
-전체 테스트 결과 복사
-</button>
-
-<button id="showResults" class="purple" disabled>
+<button id="showResults" class="purple">
 전체 테스트 결과 보기
 </button>
 
-<button id="reset" class="gray" disabled>
+<button id="copyResults" class="purple">
+전체 테스트 결과 복사
+</button>
+
+<button id="reset" class="gray">
 테스트 결과 초기화
 </button>
 
-<button id="logout" class="gray" disabled>
+<button id="logout" class="gray">
 로그아웃 및 임시정보 삭제
 </button>
 
 <div id="result">인증 대기 중...</div>
 
 <div class="version">
-JIPCHAT SECURITY TEST V5.0
+JIPCHAT SECURITY TEST V7.0<br>
+28 SECURITY TESTS
 </div>
 
 </div>
@@ -345,6 +382,7 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  reauthenticateWithPopup,
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -360,37 +398,45 @@ import {
   runTransaction
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyAx2H-j3JuSvv1ZE9qq5wiuuwaE2sjNWBc",
-  authDomain: "jipchat-member.firebaseapp.com",
-  projectId: "jipchat-member",
-  storageBucket: "jipchat-member.firebasestorage.app",
-  messagingSenderId: "615732111141",
-  appId: "1:615732111141:web:85602e7fd59a9c3e8d5ccc"
+const firebaseConfig={
+  apiKey:"AIzaSyAx2H-j3JuSvv1ZE9qq5wiuuwaE2sjNWBc",
+  authDomain:"jipchat-member.firebaseapp.com",
+  projectId:"jipchat-member",
+  storageBucket:"jipchat-member.firebasestorage.app",
+  messagingSenderId:"615732111141",
+  appId:"1:615732111141:web:85602e7fd59a9c3e8d5ccc"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const API =
+const API=
   "https://jipchat-member-api.jkm4088.workers.dev";
 
-const ADMIN_UID =
+const ADMIN_UID=
   "OlI7ipJNG6aVwTiwvf86blITVDy1";
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-let ready = false;
-let busy = false;
-let googleAccessToken = null;
-let connectedUid = null;
-let accountA = null;
-let targetAccount = null;
-let formUid = null;
-let expiryTimer = null;
+let ready=false;
+let busy=false;
+let googleAccessToken=null;
+let connectedUid=null;
+let accountA=null;
+let targetAccount=null;
+let formUid=null;
+let expiryTimer=null;
+let authTime=0;
 
-const results = new Map();
+const results=new Map();
+
+const TOTAL=28;
+
+const PREVIEW_BODY={
+  confirm:true,
+  mode:"dry-run"
+};
 
 function show(message,type=""){
   $("result").textContent=message;
@@ -429,6 +475,7 @@ function clearAll(){
   clearAccountToken();
   targetAccount=null;
   clearForm();
+  authTime=0;
 }
 
 function hasGoogleToken(){
@@ -447,12 +494,17 @@ function getGoogleSubject(user){
 
 function updateStats(){
   const values=[...results.values()];
+  const passed=values.filter(v=>v.pass).length;
+  const failed=values.length-passed;
 
   $("totalCount").textContent=values.length;
-  $("passCount").textContent=
-    values.filter(v=>v.pass).length;
-  $("failCount").textContent=
-    values.filter(v=>!v.pass).length;
+  $("passCount").textContent=passed;
+  $("failCount").textContent=failed;
+  $("pendingCount").textContent=
+    Math.max(0,TOTAL-values.length);
+
+  $("progressBar").style.width=
+    Math.min(100,passed/TOTAL*100)+"%";
 }
 
 function updateButtons(){
@@ -460,27 +512,27 @@ function updateButtons(){
   const disabled=busy || !ready;
   const connected=hasGoogleToken();
 
-  const generalMember=Boolean(
+  const general=Boolean(
     user && user.uid!==ADMIN_UID
   );
 
   const differentTarget=Boolean(
-    targetAccount &&
     user &&
+    targetAccount &&
     targetAccount.uid!==user.uid
   );
 
-  $("login").disabled=disabled;
-  $("noToken").disabled=disabled;
-  $("fakeFirebase").disabled=disabled;
-  $("reset").disabled=disabled;
+  for(const button of document.querySelectorAll("button")){
+    button.disabled=disabled;
+  }
 
   for(const id of [
     "verify","fakeGoogle","emptyGoogle",
     "tamperedFirebase","storageTest",
     "invalidPhone","invalidPostcode",
     "missingConsent","fakeChannel",
-    "fakeUid","invalidSaveToken","loadMember"
+    "fakeUid","invalidSaveToken",
+    "loadMember","reauth"
   ]){
     $(id).disabled=disabled || !user;
   }
@@ -504,19 +556,37 @@ function updateButtons(){
     disabled || (!accountA && !targetAccount);
 
   $("directWrite").disabled=
-    disabled || !generalMember;
+    disabled || !general;
 
   $("otherRead").disabled=
-    disabled || !generalMember || !differentTarget;
+    disabled || !general || !differentTarget;
 
   $("listBlock").disabled=
-    disabled || !generalMember;
+    disabled || !general;
 
   $("runFirestore").disabled=
-    disabled || !generalMember || !differentTarget;
+    disabled || !general || !differentTarget;
+
+  $("runDelete").disabled=
+    disabled || !general;
+
+  $("adminDelete").disabled=
+    disabled || user?.uid!==ADMIN_UID;
+
+  $("expiredDelete").disabled=
+    disabled || !general;
+
+  for(const id of [
+    "deleteNormal","deleteOtherUid",
+    "deleteNoConsent","deleteRealBlocked",
+    "deletePreserve","deleteWrongMode"
+  ]){
+    $(id).disabled=disabled || !general;
+  }
 
   $("saveMember").disabled=
-    disabled || !connected ||
+    disabled ||
+    !connected ||
     formUid!==user?.uid;
 
   $("copyResults").disabled=
@@ -534,7 +604,7 @@ function updateButtons(){
     "\n현재 계정: "+
     (user?.email || "로그인 전")+
     "\n임시 Google 인증정보: "+
-    (accountA ? "준비 완료" : "없음");
+    (accountA?"준비 완료":"없음");
 }
 
 function record(name,pass,detail){
@@ -557,19 +627,21 @@ function report(){
 
   return [
     "━━━━━━━━━━━━━━━━━━",
-    "집찾사 통합 보안 테스트 V5",
+    "집찾사 통합 보안 테스트 V7",
     "━━━━━━━━━━━━━━━━━━",
     "",
     logs.join("\n\n"),
     "",
     "━━━━━━━━━━━━━━━━━━",
-    "총 테스트: "+values.length+"개",
+    "목표: "+TOTAL+"개",
+    "실행: "+values.length+"개",
     "통과: "+passed+"개",
     "실패: "+(values.length-passed)+"개",
+    "미실행: "+Math.max(0,TOTAL-values.length)+"개",
     "━━━━━━━━━━━━━━━━━━",
     "",
-    "실행된 테스트 기준 결과입니다.",
-    "미실행 항목은 포함되지 않습니다."
+    "실제 회원정보 삭제 기능은 검증 대상이 아닙니다.",
+    "탈퇴 관련 결과는 dry-run 모의 검사 기준입니다."
   ].join("\n");
 }
 
@@ -594,7 +666,8 @@ async function apiRequest(
     body:body===undefined
       ? undefined
       : JSON.stringify(body),
-    cache:"no-store"
+    cache:"no-store",
+    redirect:"error"
   });
 
   return {
@@ -620,39 +693,68 @@ async function getFirebaseToken(){
   return token;
 }
 
-async function connectGoogle(){
-  clearGoogleToken();
-  clearForm();
+async function refreshAuthTime(){
+  const user=auth.currentUser;
 
+  if(!user){
+    authTime=0;
+    return;
+  }
+
+  const result=await user.getIdTokenResult();
+
+  if(auth.currentUser?.uid===user.uid){
+    authTime=Number(result.claims.auth_time)||0;
+  }
+}
+
+function makeProvider(youtube=true){
   const provider=new GoogleAuthProvider();
 
   provider.addScope("openid");
   provider.addScope("email");
   provider.addScope("profile");
-  provider.addScope(
-    "https://www.googleapis.com/auth/youtube.readonly"
-  );
+
+  if(youtube){
+    provider.addScope(
+      "https://www.googleapis.com/auth/youtube.readonly"
+    );
+  }
 
   provider.setCustomParameters({
     prompt:"select_account"
   });
 
+  return provider;
+}
+
+async function connectGoogle(youtube=true){
+  clearGoogleToken();
+  clearForm();
+
   const loginResult=
-    await signInWithPopup(auth,provider);
+    await signInWithPopup(
+      auth,
+      makeProvider(youtube)
+    );
 
   const credential=
     GoogleAuthProvider.credentialFromResult(loginResult);
-
-  if(!credential?.accessToken){
-    throw new Error("Google 인증정보 연결 실패");
-  }
 
   if(auth.currentUser?.uid!==loginResult.user.uid){
     throw new Error("로그인 계정 불일치");
   }
 
-  googleAccessToken=credential.accessToken;
-  connectedUid=loginResult.user.uid;
+  if(youtube){
+    if(!credential?.accessToken){
+      throw new Error("Google 인증정보 연결 실패");
+    }
+
+    googleAccessToken=credential.accessToken;
+    connectedUid=loginResult.user.uid;
+  }
+
+  await refreshAuthTime();
 
   return loginResult.user;
 }
@@ -679,6 +781,7 @@ async function execute(action){
 
 onAuthStateChanged(auth,user=>{
   ready=true;
+  authTime=0;
 
   if(!user ||
     (connectedUid && connectedUid!==user.uid)){
@@ -694,14 +797,16 @@ onAuthStateChanged(auth,user=>{
       (user.email || user.displayName || "Google 회원")+
       "\n권한 구분: "+
       (user.uid===ADMIN_UID
-        ? "관리자 지정 계정"
-        : "일반 회원 계정")
+        ?"관리자 지정 계정"
+        :"일반 회원 계정")
     : "로그인되지 않음";
+
+  refreshAuthTime().catch(()=>{});
 
   if(!busy){
     show(user
-      ? "Google + YouTube 계정을 연결해주세요."
-      : "Google 로그인이 필요합니다.");
+      ?"테스트 실행 준비 완료"
+      :"Google 로그인이 필요합니다.");
   }
 
   updateButtons();
@@ -711,12 +816,54 @@ $("login").onclick=()=>execute(async()=>{
   clearAccountToken();
   targetAccount=null;
 
-  await connectGoogle();
+  await connectGoogle(true);
 
   show("Google + YouTube 계정 연결 성공!","success");
 });
 
-// 정상 Firebase 인증
+$("loginBasic").onclick=()=>execute(async()=>{
+  clearAccountToken();
+  targetAccount=null;
+
+  await connectGoogle(false);
+
+  show(
+    "Google 기본 로그인 성공\n"+
+    "유튜브 토큰을 사용하지 않는 탈퇴 검사 준비 완료",
+    "success"
+  );
+});
+
+$("reauth").onclick=()=>execute(async()=>{
+  const user=auth.currentUser;
+
+  if(!user){
+    throw new Error("로그인이 필요합니다.");
+  }
+
+  const uid=user.uid;
+
+  const result=await reauthenticateWithPopup(
+    user,
+    makeProvider(false)
+  );
+
+  if(
+    result.user.uid!==uid ||
+    auth.currentUser?.uid!==uid
+  ){
+    throw new Error("계정 불일치");
+  }
+
+  await user.getIdToken(true);
+  await refreshAuthTime();
+
+  show("현재 계정 재인증 완료","success");
+});
+
+// ========================================
+// 기본 보안 테스트 14개
+// ========================================
 
 async function testFirebase(){
   const user=auth.currentUser;
@@ -732,8 +879,6 @@ async function testFirebase(){
     "HTTP "+r.status+"\n"+(r.data.message||"")
   );
 }
-
-// 정상 유튜브 인증
 
 async function testYouTube(){
   if(!hasGoogleToken()){
@@ -758,7 +903,7 @@ async function testYouTube(){
     r.data.uid===user.uid &&
     auth.currentUser?.uid===user.uid &&
     /^UC[A-Za-z0-9_-]{22}$/.test(
-      channel?.channelId || ""
+      channel?.channelId||""
     );
 
   return record(
@@ -767,13 +912,11 @@ async function testYouTube(){
     "HTTP "+r.status+"\n"+
     (r.data.message||"")+
     (pass
-      ? "\n채널명: "+channel.channelName+
-        "\n핸들: "+(channel.handle||"없음")
-      : "")
+      ?"\n채널명: "+channel.channelName+
+       "\n핸들: "+(channel.handle||"없음")
+      :"")
   );
 }
-
-// 비로그인 및 가짜 Firebase 토큰 차단
 
 async function testBlockedPaths(name,token){
   const paths=[
@@ -869,7 +1012,113 @@ async function testTamperedFirebase(){
   );
 }
 
+async function testStorage(){
+  const user=auth.currentUser;
+  const token=await getFirebaseToken();
+
+  const r=await apiRequest(
+    "/storage-test",token
+  );
+
+  const pass=
+    r.status===200 &&
+    r.data.success===true &&
+    r.data.connected===true &&
+    r.data.uid===user.uid;
+
+  return record(
+    "Firestore 서버 연결",
+    pass,
+    "HTTP "+r.status+"\n"+
+    (r.data.message||"")+
+    (pass
+      ?"\n기존 회원정보: "+
+       (r.data.memberExists?"있음":"없음")
+      :"")
+  );
+}
+
+function dummyMember(){
+  return {
+    receiver:"보안테스트",
+    phone:"01000000000",
+    postcode:"00000",
+    address:"저장금지 테스트 주소",
+    detail:"",
+    consent:true,
+    termsConsent:true,
+    consentVersion:"2.0"
+  };
+}
+
+async function testRejectedSave(
+  name,changes,expectedCode,expectedStatus=400
+){
+  const token=await getFirebaseToken();
+
+  const r=await apiRequest(
+    "/save-member",token,{
+      accessToken:"invalid-google-token-security-test",
+      member:{
+        ...dummyMember(),
+        ...changes
+      }
+    }
+  );
+
+  return record(
+    name,
+    r.status===expectedStatus &&
+    r.data.success===false &&
+    r.data.code===expectedCode,
+    "HTTP "+r.status+"\n"+(r.data.message||"")
+  );
+}
+
+const testInvalidPhone=()=>testRejectedSave(
+  "잘못된 전화번호 저장 차단",
+  {phone:"abc123"},
+  "INVALID_PHONE"
+);
+
+const testInvalidPostcode=()=>testRejectedSave(
+  "잘못된 우편번호 저장 차단",
+  {postcode:"abcde"},
+  "INVALID_POSTCODE"
+);
+
+const testMissingConsent=()=>testRejectedSave(
+  "개인정보 미동의 저장 차단",
+  {consent:false},
+  "CONSENT_REQUIRED"
+);
+
+const testFakeChannel=()=>testRejectedSave(
+  "유튜브 채널 정보 위조 차단",
+  {
+    channelId:"UC"+"A".repeat(22),
+    channelName:"위조 채널",
+    handle:"@fakechannel"
+  },
+  "UNEXPECTED_MEMBER_FIELD"
+);
+
+const testFakeUid=()=>testRejectedSave(
+  "다른 회원 UID 지정 차단",
+  {uid:"another-member-test"},
+  "UNEXPECTED_MEMBER_FIELD"
+);
+
+const testInvalidSaveToken=()=>testRejectedSave(
+  "가짜 Google 토큰 저장 차단",
+  {},
+  "GOOGLE_TOKEN_EXPIRED",
+  403
+);
+
+// ========================================
 // 다른 계정 교차 인증 테스트
+// ========================================
 
 $("saveAccountA").onclick=()=>execute(async()=>{
   if(!hasGoogleToken()){
@@ -941,7 +1190,7 @@ $("switchAccount").onclick=()=>execute(async()=>{
     throw new Error("첫 번째 계정 준비 필요");
   }
 
-  const user=await connectGoogle();
+  const user=await connectGoogle(true);
 
   if(!accountA){
     throw new Error("임시 인증정보 보관시간 초과");
@@ -1033,115 +1282,9 @@ $("clearAccountA").onclick=()=>{
   updateButtons();
 };
 
-// Firestore 서버 연결
-
-async function testStorage(){
-  const user=auth.currentUser;
-  const token=await getFirebaseToken();
-  const r=await apiRequest("/storage-test",token);
-
-  const pass=
-    r.status===200 &&
-    r.data.success===true &&
-    r.data.connected===true &&
-    r.data.uid===user.uid;
-
-  return record(
-    "Firestore 서버 연결",
-    pass,
-    "HTTP "+r.status+"\n"+
-    (r.data.message||"")+
-    (pass
-      ? "\n서비스 계정 인증 성공"+
-        "\n기존 회원정보: "+
-        (r.data.memberExists?"있음":"없음")
-      : "")
-  );
-}
-
-// 잘못된 저장 요청 테스트
-
-function dummyMember(){
-  return {
-    receiver:"보안테스트",
-    phone:"01000000000",
-    postcode:"00000",
-    address:"저장금지 테스트 주소",
-    detail:"",
-    consent:true,
-    termsConsent:true,
-    consentVersion:"2.0"
-  };
-}
-
-async function testRejectedSave(
-  name,changes,expectedCode,expectedStatus=400
-){
-  const token=await getFirebaseToken();
-
-  const r=await apiRequest(
-    "/save-member",token,{
-      accessToken:"invalid-google-token-security-test",
-      member:{
-        ...dummyMember(),
-        ...changes
-      }
-    }
-  );
-
-  return record(
-    name,
-    r.status===expectedStatus &&
-    r.data.success===false &&
-    r.data.code===expectedCode,
-    "HTTP "+r.status+"\n"+(r.data.message||"")
-  );
-}
-
-const testInvalidPhone=()=>testRejectedSave(
-  "잘못된 전화번호 저장 차단",
-  {phone:"abc123"},
-  "INVALID_PHONE"
-);
-
-const testInvalidPostcode=()=>testRejectedSave(
-  "잘못된 우편번호 저장 차단",
-  {postcode:"abcde"},
-  "INVALID_POSTCODE"
-);
-
-const testMissingConsent=()=>testRejectedSave(
-  "개인정보 미동의 저장 차단",
-  {consent:false},
-  "CONSENT_REQUIRED"
-);
-
-const testFakeChannel=()=>testRejectedSave(
-  "유튜브 채널 정보 위조 차단",
-  {
-    channelId:"UC"+"A".repeat(22),
-    channelName:"위조 채널",
-    handle:"@fakechannel"
-  },
-  "UNEXPECTED_MEMBER_FIELD"
-);
-
-const testFakeUid=()=>testRejectedSave(
-  "다른 회원 UID 지정 차단",
-  {uid:"another-member-test"},
-  "UNEXPECTED_MEMBER_FIELD"
-);
-
-const testInvalidSaveToken=()=>testRejectedSave(
-  "가짜 Google 토큰 저장 차단",
-  {},
-  "GOOGLE_TOKEN_EXPIRED",
-  403
-);
-
-// =====================================
-// V5 신규 Firestore 직접 접근 테스트
-// =====================================
+// ========================================
+// Firestore 직접 접근 테스트 3개
+// ========================================
 
 async function requireGeneralMember(){
   const user=auth.currentUser;
@@ -1151,16 +1294,15 @@ async function requireGeneralMember(){
   }
 
   if(user.uid===ADMIN_UID){
-    throw new Error("관리자 계정은 테스트할 수 없습니다.");
+    throw new Error("일반 회원 계정을 사용해주세요.");
   }
 
   const adminSnapshot=await getDocFromServer(
     doc(db,"admins",user.uid)
   );
 
-  if(adminSnapshot.exists() &&
-    adminSnapshot.data().enabled===true){
-    throw new Error("일반 회원 계정을 사용해주세요.");
+  if(adminSnapshot.exists()){
+    throw new Error("관리자 문서가 존재하는 계정입니다.");
   }
 
   if(auth.currentUser?.uid!==user.uid){
@@ -1174,9 +1316,6 @@ function permissionDenied(error){
   return error?.code==="permission-denied" ||
     error?.code==="firestore/permission-denied";
 }
-
-// 기존 문서에 동일 UID 쓰기
-// 새 문서 생성 및 개인정보 변경 없음
 
 async function testDirectWrite(){
   const name="Firestore 직접 저장 차단";
@@ -1232,8 +1371,7 @@ async function testDirectWrite(){
     if(permissionDenied(error) && writeAttempted){
       return record(
         name,true,
-        "permission-denied"+
-        "\nCloudflare를 거치지 않은 직접 저장 차단 성공"
+        "permission-denied\n직접 저장 차단 성공"
       );
     }
 
@@ -1244,8 +1382,6 @@ async function testDirectWrite(){
     );
   }
 }
-
-// 다른 회원 문서 읽기 차단
 
 async function testOtherRead(){
   const name="다른 회원 개인정보 접근 차단";
@@ -1267,8 +1403,7 @@ async function testOtherRead(){
 
     return record(
       name,false,
-      "위험: 다른 회원 문서 조회 요청이 허용되었습니다."+
-      "\n개인정보는 화면에 표시하지 않았습니다."
+      "위험: 다른 회원 문서 조회가 허용되었습니다."
     );
 
   }catch(error){
@@ -1276,13 +1411,11 @@ async function testOtherRead(){
       name,
       permissionDenied(error),
       permissionDenied(error)
-        ? "permission-denied\n다른 회원정보 접근 차단 성공"
-        : "테스트 판정 불가: "+(error.code||"실행 오류")
+        ?"permission-denied\n다른 회원정보 접근 차단 성공"
+        :"테스트 판정 불가: "+(error.code||"실행 오류")
     );
   }
 }
-
-// 일반 회원 목록 조회 차단
 
 async function testListBlock(){
   const name="일반 회원 전체 회원목록 조회 차단";
@@ -1296,8 +1429,7 @@ async function testListBlock(){
 
     return record(
       name,false,
-      "위험: 일반 회원의 목록 조회가 허용되었습니다."+
-      "\n개인정보는 화면에 표시하지 않았습니다."
+      "위험: 일반 회원의 목록 조회가 허용되었습니다."
     );
 
   }catch(error){
@@ -1305,13 +1437,489 @@ async function testListBlock(){
       name,
       permissionDenied(error),
       permissionDenied(error)
-        ? "permission-denied\n회원목록 조회 차단 성공"
-        : "테스트 판정 불가: "+(error.code||"실행 오류")
+        ?"permission-denied\n회원목록 조회 차단 성공"
+        :"테스트 판정 불가: "+(error.code||"실행 오류")
     );
   }
 }
 
-// 실제 회원정보 불러오기
+// ========================================
+// V7 탈퇴 검사 안전 설정
+// ========================================
+
+async function ensureDryRun(){
+  const response=await fetch(API+"/",{
+    cache:"no-store",
+    redirect:"error"
+  });
+
+  const data=await response.json();
+
+  const safe=
+    response.ok &&
+    data.version==="7.0" &&
+    data.status==="online" &&
+    data.configured===true &&
+    data.memberDeletePreview===true &&
+    data.memberDeleteMode==="dry-run" &&
+    data.actualMemberDeletion===false &&
+    data.firebaseAccountDeletion===false &&
+    data.googleAccessRevocation===false &&
+    data.adminAccountProtection===true &&
+    data.recentLoginRequired===true &&
+    data.recentLoginSeconds===300;
+
+  if(!safe){
+    throw new Error(
+      "V7 dry-run 안전 설정 불일치. 테스트를 중단합니다."
+    );
+  }
+
+  return data;
+}
+
+$("checkServer").onclick=()=>execute(async()=>{
+  const data=await ensureDryRun();
+
+  show(
+    "V7 서버 안전 설정 확인 완료\n\n"+
+    "버전: "+data.version+
+    "\n탈퇴 모드: "+data.memberDeleteMode+
+    "\n실제 회원정보 삭제: 비활성화"+
+    "\nFirebase 계정 삭제: 비활성화"+
+    "\nGoogle 권한 철회: 비활성화"+
+    "\n관리자 계정 보호: 활성화"+
+    "\n재인증 제한: 300초",
+    "success"
+  );
+});
+
+async function requireRecent(){
+  const user=auth.currentUser;
+
+  if(!user){
+    throw new Error("로그인이 필요합니다.");
+  }
+
+  const result=await user.getIdTokenResult(true);
+
+  if(auth.currentUser?.uid!==user.uid){
+    throw new Error("계정이 변경되었습니다.");
+  }
+
+  const time=Number(result.claims.auth_time);
+  const age=Math.floor(Date.now()/1000)-time;
+
+  if(!Number.isFinite(time) || age<0 || age>270){
+    throw new Error(
+      "현재 계정 다시 인증 버튼을 먼저 눌러주세요."
+    );
+  }
+
+  return result.token;
+}
+
+function validPreview(r,uid){
+  return (
+    r.status===200 &&
+    r.data.success===true &&
+    r.data.uid===uid &&
+    r.data.mode==="dry-run" &&
+    r.data.previewPassed===true &&
+    r.data.recentAuthentication===true &&
+    r.data.adminProtected===true &&
+    r.data.target==="authenticated-user-only" &&
+    r.data.memberDeleted===false &&
+    r.data.firebaseAccountDeleted===false &&
+    r.data.googleAccessRevoked===false &&
+    r.data.deleted===false &&
+    r.data.withdrawalCompleted===false
+  );
+}
+
+function responseDetail(r){
+  return "HTTP "+r.status+
+    "\n"+(r.data.code||"")+
+    "\n"+(r.data.message||"");
+}
+
+function rejected(r,status,code){
+  return (
+    r.status===status &&
+    r.data.success===false &&
+    (!code || r.data.code===code)
+  );
+}
+
+// ========================================
+// 19. 일반 회원 탈퇴 모의 검사
+// ========================================
+
+async function testDeleteNormal(){
+  const name="일반 회원 탈퇴 모의 검사";
+
+  await ensureDryRun();
+
+  const user=await requireGeneralMember();
+  const token=await requireRecent();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    PREVIEW_BODY
+  );
+
+  return record(
+    name,
+    validPreview(r,user.uid) &&
+    auth.currentUser?.uid===user.uid,
+    responseDetail(r)+
+    "\n실제 삭제 여부: "+
+    String(r.data.deleted)
+  );
+}
+
+// ========================================
+// 20. 비로그인 탈퇴 요청 차단
+// ========================================
+
+async function testDeleteNoToken(){
+  const name="비로그인 탈퇴 요청 차단";
+
+  await ensureDryRun();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    null,
+    PREVIEW_BODY
+  );
+
+  return record(
+    name,
+    rejected(r,401),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 21. 위조 인증 토큰 차단
+// ========================================
+
+async function testDeleteFakeToken(){
+  const name="탈퇴 위조 인증 토큰 차단";
+
+  await ensureDryRun();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    "fake-firebase-token-security-test",
+    PREVIEW_BODY
+  );
+
+  return record(
+    name,
+    rejected(r,401),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 22. 다른 회원 UID 지정 차단
+// ========================================
+
+async function testDeleteOtherUid(){
+  const name="탈퇴 대상 UID 위조 차단";
+
+  await ensureDryRun();
+
+  const user=await requireGeneralMember();
+  const token=await requireRecent();
+
+  const targetUid=
+    targetAccount?.uid &&
+    targetAccount.uid!==user.uid
+      ?targetAccount.uid
+      :"another-member-test";
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    {
+      ...PREVIEW_BODY,
+      uid:targetUid
+    }
+  );
+
+  return record(
+    name,
+    rejected(r,400,"UNEXPECTED_DELETE_FIELD"),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 23. 관리자 계정 탈퇴 차단
+// ========================================
+
+async function testAdminDelete(){
+  const name="관리자 계정 탈퇴 차단";
+
+  await ensureDryRun();
+
+  const user=auth.currentUser;
+
+  if(user?.uid!==ADMIN_UID){
+    throw new Error("관리자 계정으로 로그인해주세요.");
+  }
+
+  const token=await requireRecent();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    PREVIEW_BODY
+  );
+
+  return record(
+    name,
+    rejected(r,403,"ADMIN_ACCOUNT_PROTECTED"),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 24. 탈퇴 미동의 요청 차단
+// ========================================
+
+async function testDeleteNoConsent(){
+  const name="탈퇴 미동의 요청 차단";
+
+  await ensureDryRun();
+  await requireGeneralMember();
+
+  const token=await requireRecent();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    {
+      confirm:false,
+      mode:"dry-run"
+    }
+  );
+
+  return record(
+    name,
+    rejected(r,400,"DELETE_CONFIRMATION_REQUIRED"),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 25. 5분 경과 인증 차단
+// ========================================
+
+async function testExpiredDelete(){
+  const name="5분 경과 인증 차단";
+
+  await ensureDryRun();
+
+  const user=await requireGeneralMember();
+  const tokenResult=await user.getIdTokenResult(true);
+
+  if(auth.currentUser?.uid!==user.uid){
+    throw new Error("계정이 변경되었습니다.");
+  }
+
+  const time=Number(tokenResult.claims.auth_time);
+  const age=Math.floor(Date.now()/1000)-time;
+
+  if(!Number.isFinite(time)){
+    throw new Error("인증 시간을 확인할 수 없습니다.");
+  }
+
+  if(age<=310){
+    show(
+      "아직 인증 시간이 경과하지 않았습니다.\n"+
+      "남은 대기 시간: "+
+      Math.max(1,311-age)+"초\n\n"+
+      "재로그인하지 말고 기다린 후 다시 실행하세요.",
+      "warning"
+    );
+
+    return null;
+  }
+
+  const r=await apiRequest(
+    "/delete-preview",
+    tokenResult.token,
+    PREVIEW_BODY
+  );
+
+  return record(
+    name,
+    rejected(r,403,"RECENT_LOGIN_REQUIRED"),
+    responseDetail(r)+
+    "\n인증 경과 시간: "+age+"초"
+  );
+}
+
+// ========================================
+// 26. 실제 삭제 요청 차단
+// ========================================
+
+async function testDeleteRealBlocked(){
+  const name="실제 회원 삭제 요청 차단";
+
+  await ensureDryRun();
+
+  const user=await requireGeneralMember();
+  const token=await requireRecent();
+
+  // 실제 회원이 아닌 가상의 대상 지정.
+  // V7에서는 경로 자체가 차단되어야 함.
+  // confirm:false로 실제 삭제 의사도 전달하지 않음.
+
+  const r=await apiRequest(
+    "/delete-member",
+    token,
+    {
+      confirm:false,
+      mode:"dry-run",
+      uid:"nonexistent-security-test-member"
+    }
+  );
+
+  return record(
+    name,
+    rejected(r,403,"REAL_DELETE_DISABLED") &&
+    r.data.deleted===false &&
+    auth.currentUser?.uid===user.uid,
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 27. 모의 검사 후 회원정보 유지
+// ========================================
+
+function normalizeValue(value){
+  if(value===null)return null;
+
+  if(Array.isArray(value)){
+    return value.map(normalizeValue);
+  }
+
+  if(typeof value==="object"){
+    if(typeof value.toMillis==="function"){
+      return {
+        seconds:value.seconds,
+        nanoseconds:value.nanoseconds
+      };
+    }
+
+    return Object.fromEntries(
+      Object.keys(value).sort().map(
+        key=>[key,normalizeValue(value[key])]
+      )
+    );
+  }
+
+  return value;
+}
+
+async function testDeletePreserve(){
+  const name="탈퇴 모의 검사 후 회원정보 유지";
+
+  await ensureDryRun();
+
+  const user=await requireGeneralMember();
+  const token=await requireRecent();
+
+  const ref=doc(db,"members",user.uid);
+
+  const before=await getDocFromServer(ref);
+
+  if(!before.exists()){
+    throw new Error(
+      "회원가입된 일반 회원 계정으로 실행해주세요."
+    );
+  }
+
+  const beforeData=JSON.stringify(
+    normalizeValue(before.data())
+  );
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    PREVIEW_BODY
+  );
+
+  if(auth.currentUser?.uid!==user.uid){
+    throw new Error("계정이 변경되었습니다.");
+  }
+
+  const after=await getDocFromServer(ref);
+
+  const afterData=after.exists()
+    ?JSON.stringify(normalizeValue(after.data()))
+    :null;
+
+  const unchanged=
+    after.exists() &&
+    beforeData===afterData;
+
+  const pass=
+    validPreview(r,user.uid) &&
+    r.data.memberExists===true &&
+    unchanged &&
+    auth.currentUser?.uid===user.uid;
+
+  return record(
+    name,
+    pass,
+    "모의 검사 HTTP "+r.status+
+    "\n검사 전 회원정보: 존재"+
+    "\n검사 후 회원정보: "+
+    (after.exists()?"존재":"없음")+
+    "\n전체 회원 데이터 동일 여부: "+
+    (unchanged?"동일":"불일치")+
+    "\n개인정보는 결과에 출력하지 않습니다."
+  );
+}
+
+// ========================================
+// 28. 잘못된 삭제 모드 차단
+// ========================================
+
+async function testDeleteWrongMode(){
+  const name="잘못된 탈퇴 모드 차단";
+
+  await ensureDryRun();
+  await requireGeneralMember();
+
+  const token=await requireRecent();
+
+  const r=await apiRequest(
+    "/delete-preview",
+    token,
+    {
+      confirm:true,
+      mode:"invalid-security-test-mode"
+    }
+  );
+
+  return record(
+    name,
+    rejected(r,403,"DELETE_MODE_INVALID"),
+    responseDetail(r)
+  );
+}
+
+// ========================================
+// 실제 회원정보 저장 기능
+// ========================================
 
 $("loadMember").onclick=()=>execute(async()=>{
   const user=auth.currentUser;
@@ -1350,13 +1958,13 @@ $("loadMember").onclick=()=>execute(async()=>{
   formUid=user.uid;
 });
 
-// 실제 서버 저장 및 읽기 확인
-
 $("saveMember").onclick=()=>execute(async()=>{
   const user=auth.currentUser;
 
   if(!hasGoogleToken() || formUid!==user?.uid){
-    throw new Error("계정 연결 및 회원정보 불러오기 필요");
+    throw new Error(
+      "계정 연결 및 회원정보 불러오기 필요"
+    );
   }
 
   const member={
@@ -1399,8 +2007,6 @@ $("saveMember").onclick=()=>execute(async()=>{
     }
   );
 
-  const name="실제 회원정보 서버 저장";
-
   const serverPassed=
     r.status===200 &&
     r.data.success===true &&
@@ -1410,33 +2016,24 @@ $("saveMember").onclick=()=>execute(async()=>{
 
   if(!serverPassed){
     show(
-      record(
-        name,false,
-        "HTTP "+r.status+"\n"+(r.data.message||"")
-      ),
+      "실제 회원정보 저장 실패\n"+
+      responseDetail(r),
       "error"
     );
     return;
   }
 
   if(auth.currentUser?.uid!==user.uid){
-    show("저장 응답 성공, 계정 변경으로 읽기 확인 불가","warning");
-    return;
-  }
-
-  let snapshot;
-
-  try{
-    snapshot=await getDocFromServer(
-      doc(db,"members",user.uid)
-    );
-  }catch{
     show(
-      "서버 저장 응답 성공\nFirestore 읽기 확인 실패",
+      "저장 응답 성공, 계정 변경으로 읽기 확인 불가",
       "warning"
     );
     return;
   }
+
+  const snapshot=await getDocFromServer(
+    doc(db,"members",user.uid)
+  );
 
   const saved=snapshot.data();
 
@@ -1468,18 +2065,19 @@ $("saveMember").onclick=()=>execute(async()=>{
     Math.abs(updatedAt-returnedUpdatedAt)<2;
 
   show(
-    record(
-      name,pass,
-      "HTTP "+r.status+
-      "\nCloudflare 저장 응답: 성공"+
-      "\nFirestore 저장 데이터 확인: "+
-      (pass?"성공":"불일치")
-    ),
+    (pass?"PASS":"FAIL")+
+    " | 실제 회원정보 서버 저장"+
+    "\nHTTP "+r.status+
+    "\nFirestore 저장 데이터 확인: "+
+    (pass?"성공":"불일치")+
+    "\n이 선택 테스트는 28개 보안 검사에 포함하지 않습니다.",
     pass?"success":"error"
   );
 });
 
-// 테스트 버튼 연결
+// ========================================
+// 테스트 목록
+// ========================================
 
 const basicTests=[
   ["verify","정상 Firebase 인증",testFirebase],
@@ -1504,11 +2102,24 @@ const firestoreTests=[
   ["listBlock","일반 회원 전체 회원목록 조회 차단",testListBlock]
 ];
 
+const deleteTests=[
+  ["deleteNormal","일반 회원 탈퇴 모의 검사",testDeleteNormal],
+  ["deleteNoToken","비로그인 탈퇴 요청 차단",testDeleteNoToken],
+  ["deleteFakeToken","탈퇴 위조 인증 토큰 차단",testDeleteFakeToken],
+  ["deleteOtherUid","탈퇴 대상 UID 위조 차단",testDeleteOtherUid],
+  ["deleteNoConsent","탈퇴 미동의 요청 차단",testDeleteNoConsent],
+  ["deleteRealBlocked","실제 회원 삭제 요청 차단",testDeleteRealBlocked],
+  ["deletePreserve","탈퇴 모의 검사 후 회원정보 유지",testDeletePreserve],
+  ["deleteWrongMode","잘못된 탈퇴 모드 차단",testDeleteWrongMode]
+];
+
 function bindTest(id,test){
   $(id).onclick=()=>execute(async()=>{
     show("보안 테스트 실행 중...");
 
     const message=await test();
+
+    if(message===null)return;
 
     show(
       message,
@@ -1517,15 +2128,46 @@ function bindTest(id,test){
   });
 }
 
-for(const [id,name,test] of [
-  ...basicTests,...firestoreTests
-]){
-  bindTest(id,test);
+function createTestButtons(container,tests,color){
+  for(const [id,name,test] of tests){
+    const button=document.createElement("button");
+
+    button.id=id;
+    button.textContent=name;
+    button.className=color;
+    button.disabled=true;
+
+    $(container).appendChild(button);
+
+    bindTest(id,test);
+  }
 }
+
+createTestButtons(
+  "basicButtons",
+  basicTests,
+  "blue"
+);
+
+createTestButtons(
+  "firestoreButtons",
+  firestoreTests,
+  "orange"
+);
+
+createTestButtons(
+  "deleteButtons",
+  deleteTests,
+  "purple"
+);
+
+bindTest("adminDelete",testAdminDelete);
+bindTest("expiredDelete",testExpiredDelete);
 
 async function runTests(tests,title){
   const logs=[];
   let passed=0;
+  let failed=0;
 
   for(let i=0;i<tests.length;i++){
     const [id,name,test]=tests[i];
@@ -1538,18 +2180,24 @@ async function runTests(tests,title){
 
     try{
       const message=await test();
+
+      if(message===null){
+        logs.push("대기 | "+name);
+        continue;
+      }
+
       logs.push(message);
 
       if(message.startsWith("PASS")){
         passed++;
+      }else{
+        failed++;
       }
 
-    }catch{
+    }catch(error){
       logs.push(
-        record(
-          name,false,
-          "테스트 조건 미충족 또는 실행 오류"
-        )
+        "미실행 | "+name+
+        "\n"+(error.code||error.message||"실행 오류")
       );
     }
   }
@@ -1558,11 +2206,13 @@ async function runTests(tests,title){
     title+" 완료\n\n"+
     logs.join("\n\n")+
     "\n\n━━━━━━━━━━━━━━━━━━"+
-    "\n총 테스트: "+tests.length+"개"+
+    "\n목표: "+tests.length+"개"+
     "\n통과: "+passed+"개"+
-    "\n실패: "+(tests.length-passed)+"개"+
+    "\n실패: "+failed+"개"+
+    "\n미실행: "+(tests.length-passed-failed)+"개"+
     "\n━━━━━━━━━━━━━━━━━━",
-    passed===tests.length?"success":"error"
+    passed===tests.length?"success":
+      failed>0?"error":"warning"
   );
 }
 
@@ -1571,7 +2221,10 @@ $("runAll").onclick=()=>execute(async()=>{
     throw new Error("Google + YouTube 연결 필요");
   }
 
-  await runTests(basicTests,"전체 기본 보안 테스트");
+  await runTests(
+    basicTests,
+    "전체 기본 보안 테스트"
+  );
 });
 
 $("runFirestore").onclick=()=>execute(async()=>{
@@ -1589,13 +2242,70 @@ $("runFirestore").onclick=()=>execute(async()=>{
   );
 });
 
-// 결과 전체 보기 및 복사
+$("runDelete").onclick=()=>execute(async()=>{
+  await ensureDryRun();
+  await requireGeneralMember();
+  await requireRecent();
+
+  await runTests(
+    deleteTests,
+    "일반 회원 탈퇴 보안 테스트"
+  );
+});
+
+// ========================================
+// 인증 경과 시간 표시
+// ========================================
+
+function updateAuthClock(){
+  const user=auth.currentUser;
+
+  if(!user || !authTime){
+    $("deleteStatus").textContent=
+      "로그인 후 인증 시간이 표시됩니다.";
+    return;
+  }
+
+  const age=Math.max(
+    0,
+    Math.floor(Date.now()/1000)-authTime
+  );
+
+  const min=Math.floor(age/60);
+  const sec=age%60;
+
+  $("deleteStatus").textContent=
+    "현재 인증 경과: "+min+"분 "+sec+"초"+
+    "\n계정: "+
+    (user.uid===ADMIN_UID?"관리자":"일반 회원")+
+    "\n탈퇴 모의 검사: "+
+    (age<=270
+      ?"실행 가능 시간"
+      :age<=300
+        ?"재인증 권장"
+        :"재인증 필요")+
+    "\n5분 경과 차단 테스트: "+
+    (age>310
+      ?"실행 가능"
+      :Math.max(0,311-age)+"초 후 실행 가능");
+}
+
+setInterval(updateAuthClock,1000);
+
+// ========================================
+// 결과 관리
+// ========================================
 
 $("showResults").onclick=()=>{
+  const allPassed=
+    results.size===TOTAL &&
+    [...results.values()].every(v=>v.pass);
+
   show(
     report(),
-    [...results.values()].every(v=>v.pass)
-      ?"success":"error"
+    allPassed?"success":
+      [...results.values()].some(v=>!v.pass)
+        ?"error":"warning"
   );
 };
 
@@ -1604,9 +2314,18 @@ $("copyResults").onclick=()=>execute(async()=>{
 
   try{
     await navigator.clipboard.writeText(text);
-    show("전체 테스트 결과 복사 완료\n\n"+text,"success");
+
+    show(
+      "전체 테스트 결과 복사 완료\n\n"+text,
+      "success"
+    );
+
   }catch{
-    show("자동 복사 실패. 아래 결과를 직접 복사해주세요.\n\n"+text,"warning");
+    show(
+      "자동 복사 실패. 아래 결과를 직접 복사해주세요.\n\n"+
+      text,
+      "warning"
+    );
   }
 });
 
@@ -1619,9 +2338,14 @@ $("reset").onclick=()=>{
 
 $("logout").onclick=()=>execute(async()=>{
   clearAll();
+
   await signOut(auth);
 
-  show("로그아웃 및 임시정보 삭제 완료","success");
+  show(
+    "로그아웃 및 임시정보 삭제 완료\n"+
+    "테스트 결과는 현재 페이지에 유지됩니다.",
+    "success"
+  );
 });
 
 window.addEventListener("pagehide",()=>{
@@ -1630,10 +2354,12 @@ window.addEventListener("pagehide",()=>{
 
 window.addEventListener("pageshow",()=>{
   updateButtons();
+  refreshAuthTime().catch(()=>{});
 });
 
 updateStats();
 updateButtons();
+updateAuthClock();
 
 </script>
 </body>
